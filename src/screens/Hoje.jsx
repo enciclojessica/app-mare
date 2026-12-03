@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react'
-import { supabase, isoDay, lastDays, weekdayShort, MOODS, moodInfo } from '../supabase.js'
+import { supabase, fotoUrl, isoDay, lastDays, weekdayShort, MOODS, moodInfo } from '../supabase.js'
 import { LEMBRETES } from '../content.js'
 
 
 export default function Hoje({ user, notify, go }) {
   const today = isoDay()
   const [name, setName] = useState('')
+  const [foto, setFoto] = useState(null)
   const [mood, setMood] = useState(null)
   const [sleep, setSleep] = useState(7)
   const [energy, setEnergy] = useState(1)
@@ -25,6 +26,7 @@ export default function Hoje({ user, notify, go }) {
       supabase.from('dose_logs').select('medication_id,taken').eq('day', today),
     ])
     setName(st.data?.display_name || user.user_metadata?.display_name || '')
+    supabase.from('settings').select('avatar_path').maybeSingle().then(async ({ data }) => { if (data?.avatar_path) setFoto(await fotoUrl(data.avatar_path)) })
     const rows = ck.data || []
     setWeek(days.map((d) => rows.find((r) => r.day === d) || { day: d }))
     const t = rows.find((r) => r.day === today)
@@ -81,8 +83,10 @@ export default function Hoje({ user, notify, go }) {
   return (
     <>
       <div className="head center" style={{ position: 'relative' }}>
-        <button className="link" style={{ position: 'absolute', top: 6, right: 20, fontSize: 13 }}
-          onClick={() => { if (confirm('Sair da conta neste aparelho?')) { supabase.auth.signOut(); location.hash = 'hoje' } }}>Sair</button>
+        <button className="btn-ajustes" onClick={() => go('ajustes')}>
+          <span>Ajustes</span>
+          <span className="avatar" aria-hidden="true">{foto ? <img src={foto} alt="" /> : (name || user.email || '?').charAt(0).toUpperCase()}</span>
+        </button>
         <span className="tiny">{dateLabel}</span>
         <h1>{hello}{name ? `, ${name}` : ''}.<br />Como está a maré?</h1>
       </div>

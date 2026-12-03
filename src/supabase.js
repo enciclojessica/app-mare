@@ -44,3 +44,10 @@ export const MOODS = [
   { v: 3, label: 'Muito acelerada', color: '#C85A49', ink: '#FFFFFF' },
 ]
 export const moodInfo = (v) => MOODS.find((m) => m.v === v)
+
+// Link temporário (1 hora) para a foto guardada na pasta privada.
+export async function fotoUrl(path) {
+  if (!path) return null
+  const { data } = await supabase.storage.from('avatars').createSignedUrl(path, 3600)
+  return data?.signedUrl || null
+}
