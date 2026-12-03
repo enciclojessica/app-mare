@@ -59,6 +59,7 @@ export default function Telas({ user, notify, go }) {
   return (
     <>
       <div className="head">
+        <button className="link" style={{ alignSelf: 'flex-start', minHeight: 32, padding: 0 }} onClick={() => go('hoje')}>voltar para Hoje</button>
         <h1>Tempo de tela</h1>
         <span className="sub">Sem culpa: só para perceber e escolher.</span>
       </div>

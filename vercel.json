@@ -1,6 +1,6 @@
 {
   "functions": {
-    "api/rumo.js": {
+    "api/conversar.js": {
       "maxDuration": 60
     }
   },

@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import { supabase, isoDay, weekStart } from '../supabase.js'
-import Assistente from './Assistente.jsx'
 
 const IDEIAS = [
   ['Atualizar o currículo', 30],
@@ -143,7 +142,10 @@ export default function Rumo({ user, notify, go }) {
         </section>
       )}
 
-      <Assistente goal={editing ? null : goal} lowDay={lowDay} onAddStep={addStep} go={go} />
+      <section className="card soft">
+        <span style={{ fontSize: 14, lineHeight: 1.5 }}>Quer ajuda para pensar em passos, no currículo ou na rotina de busca? Dá para conversar sobre isso na aba Conversar, quando quiser.</span>
+        <button className="link" style={{ alignSelf: 'flex-start' }} onClick={() => go('conversar')}>abrir Conversar</button>
+      </section>
 
       {past.length > 0 && (
         <section className="card">
