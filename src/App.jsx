@@ -7,6 +7,7 @@ import Rumo from './screens/Rumo.jsx'
 import Telas from './screens/Telas.jsx'
 import Apoio from './screens/Apoio.jsx'
 import Relatorio from './screens/Relatorio.jsx'
+import Aprender from './screens/Aprender.jsx'
 
 const TABS = [
   ['hoje', 'Hoje'],
@@ -14,11 +15,13 @@ const TABS = [
   ['rumo', 'Rumo'],
   ['telas', 'Telas'],
   ['apoio', 'Apoio'],
+  ['aprender', 'Aprender'],
 ]
 
 export default function App() {
   const [session, setSession] = useState(undefined)
-  const [tab, setTab] = useState(() => location.hash.replace('#', '') || 'hoje')
+  const [hash, setHash] = useState(() => location.hash)
+  const tab = hash.replace('#', '').split('?')[0] || 'hoje'
   const [toast, setToast] = useState('')
 
   useEffect(() => {
@@ -28,7 +31,7 @@ export default function App() {
   }, [])
 
   useEffect(() => {
-    const onHash = () => setTab(location.hash.replace('#', '') || 'hoje')
+    const onHash = () => setHash(location.hash)
     window.addEventListener('hashchange', onHash)
     return () => window.removeEventListener('hashchange', onHash)
   }, [])
@@ -58,6 +61,7 @@ export default function App() {
       {tab === 'rumo' && <Rumo {...props} />}
       {tab === 'telas' && <Telas {...props} />}
       {tab === 'apoio' && <Apoio {...props} />}
+      {tab === 'aprender' && <Aprender key={hash} {...props} />}
       <nav className="nav" aria-label="Seções">
         <div>
           {TABS.map(([id, label]) => (

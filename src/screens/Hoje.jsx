@@ -1,15 +1,7 @@
 import { useEffect, useState } from 'react'
 import { supabase, isoDay, lastDays, weekdayShort, MOODS, moodInfo } from '../supabase.js'
+import { LEMBRETES } from '../content.js'
 
-const LEMBRETES = [
-  'O remédio funciona como prevenção: ele protege mais quando é tomado também nos dias bons.',
-  'Dormir e acordar em horários parecidos ajuda a manter o humor mais estável.',
-  'Registrar um dia difícil também é cuidar de você. Não precisa ser um dia bom para contar.',
-  'Terapia e remédio fazem parte do mesmo tratamento: um ajuda o outro a funcionar.',
-  'Se algo mudou (sono, energia, vontade de gastar ou de sumir), anote. Isso ajuda muito na consulta.',
-  'Um passo pequeno ainda é um passo. Você não precisa resolver a vida hoje.',
-  'Efeito colateral incomodando? Anote e leve para o psiquiatra: muitas vezes dá para ajustar.',
-]
 
 export default function Hoje({ user, notify, go }) {
   const today = isoDay()
@@ -183,7 +175,8 @@ export default function Hoje({ user, notify, go }) {
 
       <section className="card soft">
         <span style={{ fontSize: 13, color: 'var(--coral-ink)', fontWeight: 500 }}>Lembrete do dia</span>
-        <span style={{ fontSize: 16, lineHeight: 1.5 }}>{LEMBRETES[dayIndex]}</span>
+        <span style={{ fontSize: 16, lineHeight: 1.5 }}>{LEMBRETES[dayIndex].texto}</span>
+        {LEMBRETES[dayIndex].licao && <button className="link" style={{ alignSelf: 'flex-start' }} onClick={() => go('aprender?licao=' + LEMBRETES[dayIndex].licao)}>ler mais sobre isso</button>}
       </section>
     </>
   )
