@@ -6,8 +6,8 @@ import { createClient } from '@supabase/supabase-js'
 import { classificarRisco, RESPOSTA_CRISE, RESPOSTA_REMEDIO } from '../src/risco.js'
 
 export const MODELO = 'claude-sonnet-5-5'
-const MAX_SAIDA = 700          // tokens por resposta
-const MAX_HISTORICO = 12       // mensagens da conversa enviadas à IA
+const MAX_SAIDA = 500          // tokens por resposta
+const MAX_HISTORICO = 8        // mensagens da conversa enviadas à IA
 const MAX_CARACTERES = 1500    // por mensagem do histórico
 const MAX_NOVA = 1000          // na mensagem nova da pessoa
 

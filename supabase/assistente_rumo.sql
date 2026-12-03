@@ -3,15 +3,16 @@
 --
 -- Travas:
 --   1. Só quem estiver na lista assistente_acesso pode usar (contas novas não usam).
---   2. Limite por pessoa: 20 mensagens por dia e 300 por mês (ajustáveis por pessoa).
---   3. Teto do app inteiro: 600 mensagens por mês, somando todo mundo.
+--   2. Limite por pessoa: 10 mensagens por dia e 150 por mês (ajustáveis por pessoa).
+--   3. Teto do app inteiro: 200 mensagens por mês, somando todo mundo.
+-- Com esses números o gasto máximo fica perto de US$ 3 por mês (limite no Console: US$ 5).
 -- O dia e o mês são contados no horário de Brasília.
 -- As conversas não são gravadas no banco; só a contagem de mensagens.
 
 create table public.assistente_acesso (
   user_id uuid primary key references auth.users(id) on delete cascade,
-  limite_dia smallint not null default 20 check (limite_dia between 0 and 200),
-  limite_mes smallint not null default 300 check (limite_mes between 0 and 3000),
+  limite_dia smallint not null default 10 check (limite_dia between 0 and 200),
+  limite_mes smallint not null default 150 check (limite_mes between 0 and 3000),
   created_at timestamptz not null default now()
 );
 
@@ -24,7 +25,7 @@ create table public.assistente_uso (
 
 create table public.assistente_config (
   id boolean primary key default true check (id),
-  limite_global_mes integer not null default 600 check (limite_global_mes >= 0)
+  limite_global_mes integer not null default 200 check (limite_global_mes >= 0)
 );
 insert into public.assistente_config (id) values (true);
 
@@ -120,11 +121,11 @@ grant execute on function public.assistente_registrar_uso() to authenticated;
 --   select id from auth.users where lower(email) = lower('EMAIL_DA_PESSOA');
 --
 -- Mudar os limites de uma pessoa:
---   update public.assistente_acesso set limite_dia = 20, limite_mes = 300
+--   update public.assistente_acesso set limite_dia = 10, limite_mes = 150
 --   where user_id = (select id from auth.users where lower(email) = lower('EMAIL_DA_PESSOA'));
 --
 -- Mudar o teto do app inteiro (por mês):
---   update public.assistente_config set limite_global_mes = 600;
+--   update public.assistente_config set limite_global_mes = 200;
 --
 -- Desligar o assistente para todo mundo na hora:
 --   update public.assistente_config set limite_global_mes = 0;

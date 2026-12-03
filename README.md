@@ -11,4 +11,4 @@ App de apoio ao tratamento: registro diário de humor e sono, remédios e consul
 - Modelo: Claude Sonnet 5.5, chamado só pelo servidor (`api/rumo.js`). A chave nunca vai para o aparelho.
 - Variável na Vercel: `ANTHROPIC_API_KEY` (sem o prefixo `VITE_`).
 - Banco: rodar `supabase/assistente_rumo.sql` uma vez e liberar o acesso de quem vai usar (instruções no fim do arquivo).
-- Travas: só contas liberadas; 20 mensagens por dia e 300 por mês por pessoa; 600 por mês no app inteiro. Mensagens sobre crise ou remédio não chegam à IA (`src/risco.js`). As conversas não são gravadas.
+- Travas: só contas liberadas; 10 mensagens por dia e 150 por mês por pessoa; 200 por mês no app inteiro (gasto máximo perto de US$ 3; limite no Console de US$ 5). Mensagens sobre crise ou remédio não chegam à IA (`src/risco.js`). As conversas não são gravadas.
