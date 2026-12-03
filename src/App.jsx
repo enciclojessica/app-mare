@@ -10,6 +10,7 @@ import Relatorio from './screens/Relatorio.jsx'
 import Aprender from './screens/Aprender.jsx'
 import Diario from './screens/Diario.jsx'
 import Conversar from './screens/Conversar.jsx'
+import Ajustes from './screens/Ajustes.jsx'
 
 const TABS = [
   ['hoje', 'Hoje'],
@@ -65,12 +66,13 @@ export default function App() {
       {tab === 'diario' && <Diario {...props} />}
       {tab === 'telas' && <Telas {...props} />}
       {tab === 'conversar' && <Conversar {...props} />}
+      {tab === 'ajustes' && <Ajustes {...props} />}
       {tab === 'apoio' && <Apoio {...props} />}
       {tab === 'aprender' && <Aprender key={hash} {...props} />}
       <nav className="nav" aria-label="Seções">
         <div>
           {TABS.map(([id, label]) => (
-            <button key={id} className={tab === id || (id === 'hoje' && tab === 'telas') ? 'on' : ''} onClick={() => go(id)} aria-current={tab === id ? 'page' : undefined}>
+            <button key={id} className={tab === id || (id === 'hoje' && (tab === 'telas' || tab === 'ajustes')) ? 'on' : ''} onClick={() => go(id)} aria-current={tab === id ? 'page' : undefined}>
               <i />{label}
             </button>
           ))}

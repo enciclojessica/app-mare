@@ -1,36 +1,8 @@
 import { useEffect, useState } from 'react'
 import { supabase, isoDay, lastDays, weekdayShort } from '../supabase.js'
+import { baixarLembretes } from '../calendario.js'
 
 const KIND = { psiquiatra: 'Psiquiatra', terapia: 'Terapia', outro: 'Consulta' }
-
-function icsStamp(date) {
-  const p = (n) => String(n).padStart(2, '0')
-  return `${date.getFullYear()}${p(date.getMonth() + 1)}${p(date.getDate())}T${p(date.getHours())}${p(date.getMinutes())}00`
-}
-
-function buildIcs(meds, appts) {
-  const now = icsStamp(new Date())
-  const ev = []
-  meds.forEach((m) => {
-    const [h, mi] = m.time_of_day.split(':').map(Number)
-    const d = new Date(); d.setHours(h, mi, 0, 0)
-    ev.push([
-      'BEGIN:VEVENT', `UID:mare-med-${m.id}`, `DTSTAMP:${now}`, `DTSTART:${icsStamp(d)}`, 'DURATION:PT5M',
-      `SUMMARY:Remédio: ${m.name}${m.dose ? ' (' + m.dose + ')' : ''}`, 'RRULE:FREQ=DAILY',
-      'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Hora do remédio', 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT',
-    ].join('\r\n'))
-  })
-  appts.forEach((a) => {
-    const d = new Date(a.starts_at)
-    ev.push([
-      'BEGIN:VEVENT', `UID:mare-appt-${a.id}`, `DTSTAMP:${now}`, `DTSTART:${icsStamp(d)}`, 'DURATION:PT1H',
-      `SUMMARY:${KIND[a.kind]}${a.label ? ' - ' + a.label : ''}`, ...(a.weekly ? ['RRULE:FREQ=WEEKLY'] : []),
-      'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Consulta amanhã', 'TRIGGER:-P1D', 'END:VALARM',
-      'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Consulta em 2 horas', 'TRIGGER:-PT2H', 'END:VALARM', 'END:VEVENT',
-    ].join('\r\n'))
-  })
-  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Mare//PT-BR', 'CALSCALE:GREGORIAN', ...ev, 'END:VCALENDAR'].join('\r\n')
-}
 
 export default function Remedios({ user, notify, go }) {
   const today = isoDay()
@@ -91,12 +63,11 @@ export default function Remedios({ user, notify, go }) {
     load()
   }
 
-  function downloadIcs() {
-    const blob = new Blob([buildIcs(meds, appts.filter((a) => a.weekly || new Date(a.starts_at) > new Date()))], { type: 'text/calendar' })
-    const a = document.createElement('a')
-    a.href = URL.createObjectURL(blob); a.download = 'lembretes-mare.ics'; a.click()
-    notify('Abra o arquivo para adicionar ao calendário do celular.')
+  async function downloadIcs() {
+    const n = await baixarLembretes()
+    notify(n ? 'Abra o arquivo para adicionar ao calendário do celular.' : 'Nenhum lembrete ligado. Escolha os lembretes em Ajustes.')
   }
+
 
   const perDay = days.map((d) => ({ d, n: meds.filter((m) => takenOn(m.id, d)).length }))
   const fullDays = perDay.filter((x) => meds.length && x.n === meds.length).length
@@ -199,7 +170,7 @@ export default function Remedios({ user, notify, go }) {
         {(meds.length > 0 || upcoming.length > 0) && (
           <button className="btn line" onClick={downloadIcs}>Lembretes no calendário do celular</button>
         )}
-        <span className="tiny">O arquivo cria alarmes diários dos remédios e avisos das consultas no calendário. Se mudar um horário, baixe de novo.</span>
+        <span className="tiny">O arquivo cria os lembretes que você escolheu em <button className="link" style={{ minHeight: 0, padding: 0, fontSize: 13 }} onClick={() => go('ajustes')}>Ajustes</button>. Se mudar um horário, baixe de novo.</span>
         <button className="btn" onClick={() => go('relatorio')}>Relatório do mês para a consulta</button>
       </section>
     </>
