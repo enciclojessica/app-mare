@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { supabase, isoDay, weekStart } from '../supabase.js'
+import Assistente from './Assistente.jsx'
 
 const IDEIAS = [
   ['Atualizar o currículo', 30],
@@ -10,7 +11,7 @@ const IDEIAS = [
   ['Escrever 3 coisas que gosto de fazer', 10],
 ]
 
-export default function Rumo({ user, notify }) {
+export default function Rumo({ user, notify, go }) {
   const ws = weekStart()
   const [goal, setGoal] = useState(null)
   const [steps, setSteps] = useState([])
@@ -142,11 +143,7 @@ export default function Rumo({ user, notify }) {
         </section>
       )}
 
-      <section className="card soft">
-        <h2>Conversar sobre carreira</h2>
-        <span style={{ fontSize: 14, lineHeight: 1.5 }}>Em breve: uma assistente para ajudar a descobrir o que combina com você, montar o currículo e transformar ideias em passos.</span>
-        <span className="tiny">Ela vai cuidar só de metas e rotina. Sobre remédios ou crise, o caminho é o psiquiatra e a aba Apoio.</span>
-      </section>
+      <Assistente goal={editing ? null : goal} lowDay={lowDay} onAddStep={addStep} go={go} />
 
       {past.length > 0 && (
         <section className="card">

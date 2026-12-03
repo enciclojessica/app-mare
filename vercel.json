@@ -1,4 +1,9 @@
 {
+  "functions": {
+    "api/rumo.js": {
+      "maxDuration": 60
+    }
+  },
   "headers": [
     {
       "source": "/sw.js",
