@@ -80,7 +80,9 @@ export default function Hoje({ user, notify, go }) {
 
   return (
     <>
-      <div className="head center">
+      <div className="head center" style={{ position: 'relative' }}>
+        <button className="link" style={{ position: 'absolute', top: 6, right: 20, fontSize: 13 }}
+          onClick={() => { if (confirm('Sair da conta neste aparelho?')) { supabase.auth.signOut(); location.hash = 'hoje' } }}>Sair</button>
         <span className="tiny">{dateLabel}</span>
         <h1>{hello}{name ? `, ${name}` : ''}.<br />Como está a maré?</h1>
       </div>
