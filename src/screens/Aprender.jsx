@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { LICOES } from '../content.js'
 
 function readSet() {
@@ -8,6 +8,13 @@ function saveSet(s) {
   try { localStorage.setItem('mare-lidas', JSON.stringify([...s])) } catch { /* sem armazenamento */ }
 }
 
+const TIPOS = {
+  noticia: { label: 'notícia', bg: '#FFE0D2', ink: '#8E3A22', acao: 'ler a notícia' },
+  video: { label: 'vídeo', bg: '#E4E9FB', ink: '#253577', acao: 'assistir' },
+  pesquisa: { label: 'pesquisa', bg: '#E8E0FA', ink: '#46307A', acao: 'ver o estudo' },
+  resumo: { label: 'resumo', bg: '#DDEFE7', ink: '#215440', acao: 'abrir a fonte' },
+}
+
 export default function Aprender({ go }) {
   const initial = (() => {
     const m = location.hash.match(/licao=([\w-]+)/)
@@ -15,6 +22,14 @@ export default function Aprender({ go }) {
   })()
   const [open, setOpen] = useState(initial)
   const [lidas, setLidas] = useState(readSet)
+  const [feed, setFeed] = useState(null)
+
+  useEffect(() => {
+    fetch('/feed.json', { cache: 'no-cache' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => setFeed(d?.itens || []))
+      .catch(() => setFeed([]))
+  }, [])
 
   function abrir(id) {
     setOpen(id)
@@ -84,6 +99,23 @@ export default function Aprender({ go }) {
           </button>
         ))}
       </div>
+      <section className="card" style={{ marginTop: 26 }}>
+        <h2>Novidades</h2>
+        <span className="small">Notícias, vídeos, pesquisas e resumos escolhidos toda semana, só de fontes confiáveis.</span>
+        {feed === null && <span className="tiny">Carregando…</span>}
+        {feed && feed.length === 0 && <span className="tiny">Nada novo por aqui ainda.</span>}
+        {feed && feed.map((it) => {
+          const t = TIPOS[it.tipo] || TIPOS.resumo
+          return (
+            <article key={it.id} style={{ display: 'flex', flexDirection: 'column', gap: 8, paddingTop: 14, borderTop: '1px solid var(--line)' }}>
+              <span className="row tiny"><span className="tag" style={{ background: t.bg, color: t.ink, minHeight: 26 }}>{t.label}</span>{it.fonte}{it.data ? ' · ' + new Date(it.data + 'T12:00:00').toLocaleDateString('pt-BR', { month: 'short', year: 'numeric' }) : ''}</span>
+              <span style={{ fontSize: 17, lineHeight: 1.35 }}>{it.titulo}</span>
+              <span style={{ fontSize: 15, lineHeight: 1.55, color: 'var(--muted)' }}>{it.resumo}</span>
+              <a className="link" style={{ alignSelf: 'flex-start' }} href={it.url} target="_blank" rel="noopener noreferrer">{t.acao} ↗</a>
+            </article>
+          )
+        })}
+      </section>
       <p className="small" style={{ margin: '18px 24px' }}>Os textos se baseiam em fontes de saúde e estudos científicos, indicados no fim de cada leitura. Eles ajudam a entender, mas quem orienta o seu tratamento é a sua equipe de saúde.</p>
     </>
   )

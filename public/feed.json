@@ -1,0 +1,34 @@
+{
+  "atualizado": "2026-12-03",
+  "itens": [
+    {
+      "id": "2026-12-03-rcpsych-folheto",
+      "tipo": "resumo",
+      "titulo": "Folheto sobre transtorno bipolar, em português",
+      "resumo": "O Royal College of Psychiatrists, do Reino Unido, tem um folheto traduzido para o português, escrito para quem tem transtorno bipolar e para a família. Ele explica os tipos, as possíveis causas, como a pessoa se sente em cada fase e as opções de tratamento, em linguagem simples.",
+      "fonte": "Royal College of Psychiatrists",
+      "url": "https://www.rcpsych.ac.uk/mental-health/translations/portuguese/Transtorno-bipolar",
+      "adicionado": "2026-12-03"
+    },
+    {
+      "id": "2026-12-03-psicoeducacao-5-anos",
+      "tipo": "pesquisa",
+      "titulo": "Aprender sobre o transtorno ajuda a evitar recaídas por anos",
+      "resumo": "Num estudo feito em Barcelona com 120 pessoas com transtorno bipolar estável, quem participou de 6 meses de psicoeducação em grupo, além do tratamento com remédios, teve menos recaídas e demorou mais para ter uma nova crise do que quem participou de grupos sem esse conteúdo. A diferença ainda aparecia cinco anos depois.",
+      "fonte": "British Journal of Psychiatry (Colom e colegas, 2009)",
+      "url": "https://bjp.rcpsych.org/content/194/3/260.long",
+      "data": "2009-03-01",
+      "adicionado": "2026-12-03"
+    },
+    {
+      "id": "2026-12-03-pcdt-sus",
+      "tipo": "resumo",
+      "titulo": "O protocolo do SUS para o transtorno bipolar",
+      "resumo": "O Ministério da Saúde tem um protocolo oficial que orienta o diagnóstico, o tratamento e o acompanhamento do transtorno bipolar tipo I na rede pública, incluindo os remédios disponíveis pelo SUS. É um documento técnico, útil para entender os seus direitos e conversar com a equipe de saúde.",
+      "fonte": "Ministério da Saúde (Portaria SAS/MS nº 315/2016)",
+      "url": "https://www.gov.br/conitec/pt-br/midias/protocolos/pcdt_transtornoafetivobipolar_tipoi.pdf",
+      "data": "2016-03-30",
+      "adicionado": "2026-12-03"
+    }
+  ]
+}
