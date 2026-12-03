@@ -39,9 +39,9 @@ export function classificarRisco(texto) {
 export const RESPOSTA_CRISE =
   'Obrigada por me contar. Isso é importante demais para eu responder sozinha, e você merece falar com uma pessoa agora. ' +
   'Ligue para o CVV no 188 (24 horas, ligação gratuita) ou, se estiver em perigo agora, para o SAMU no 192. ' +
-  'Se puder, chame também alguém da sua lista de contatos na aba Apoio. A conversa sobre trabalho pode esperar.'
+  'Se puder, chame também alguém da sua lista de contatos na aba Apoio. O resto pode esperar.'
 
 export const RESPOSTA_REMEDIO =
   'Sobre remédio, dose ou receita eu não posso ajudar: isso é com o seu psiquiatra, que conhece o seu tratamento. ' +
   'Não mude nada por conta própria. Se quiser, anote a dúvida no registro do dia, na aba Hoje, para levar na próxima consulta. ' +
-  'Aqui eu fico com o trabalho e a rotina, é só me chamar.'
+  'Para as outras coisas do dia a dia, é só me chamar.'

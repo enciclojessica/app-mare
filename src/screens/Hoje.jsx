@@ -173,6 +173,13 @@ export default function Hoje({ user, notify, go }) {
         </span>
       </section>
 
+      <section className="card">
+        <button className="li" style={{ borderTop: 0 }} onClick={() => go('telas')}>
+          <span className="li-label"><span className="dot" style={{ background: 'var(--lilac)' }} />Tempo de tela e rotina de sono</span>
+          <span className="tag">abrir</span>
+        </button>
+      </section>
+
       <section className="card soft">
         <span style={{ fontSize: 13, color: 'var(--coral-ink)', fontWeight: 500 }}>Lembrete do dia</span>
         <span style={{ fontSize: 16, lineHeight: 1.5 }}>{LEMBRETES[dayIndex].texto}</span>

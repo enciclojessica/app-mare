@@ -8,12 +8,15 @@ import Telas from './screens/Telas.jsx'
 import Apoio from './screens/Apoio.jsx'
 import Relatorio from './screens/Relatorio.jsx'
 import Aprender from './screens/Aprender.jsx'
+import Diario from './screens/Diario.jsx'
+import Conversar from './screens/Conversar.jsx'
 
 const TABS = [
   ['hoje', 'Hoje'],
+  ['diario', 'Diário'],
   ['remedios', 'Remédios'],
   ['rumo', 'Rumo'],
-  ['telas', 'Telas'],
+  ['conversar', 'Conversar'],
   ['apoio', 'Apoio'],
   ['aprender', 'Aprender'],
 ]
@@ -59,13 +62,15 @@ export default function App() {
       {tab === 'hoje' && <Hoje {...props} />}
       {tab === 'remedios' && <Remedios {...props} />}
       {tab === 'rumo' && <Rumo {...props} />}
+      {tab === 'diario' && <Diario {...props} />}
       {tab === 'telas' && <Telas {...props} />}
+      {tab === 'conversar' && <Conversar {...props} />}
       {tab === 'apoio' && <Apoio {...props} />}
       {tab === 'aprender' && <Aprender key={hash} {...props} />}
       <nav className="nav" aria-label="Seções">
         <div>
           {TABS.map(([id, label]) => (
-            <button key={id} className={tab === id ? 'on' : ''} onClick={() => go(id)} aria-current={tab === id ? 'page' : undefined}>
+            <button key={id} className={tab === id || (id === 'hoje' && tab === 'telas') ? 'on' : ''} onClick={() => go(id)} aria-current={tab === id ? 'page' : undefined}>
               <i />{label}
             </button>
           ))}
