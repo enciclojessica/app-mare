@@ -67,7 +67,7 @@ export default function Telas({ user, notify, go }) {
         <h2>Ontem nas redes</h2>
         {hasY && (
           <div className="row" style={{ alignItems: 'baseline' }}>
-            <b style={{ fontFamily: 'Nunito, Inter, sans-serif', fontSize: 40 }}>{fmt(yTotal)}</b>
+            <b style={{ fontSize: 40 }}>{fmt(yTotal)}</b>
             <span className="small">meta: {fmt(goal)}</span>
           </div>
         )}
@@ -89,7 +89,7 @@ export default function Telas({ user, notify, go }) {
             <div className="bars">
               {days.map((d) => {
                 const t = total(d)
-                return <div key={d} title={fmt(t)} style={{ height: `${Math.max(4, (t / max) * 100)}%`, background: t > goal ? '#E8955A' : '#9CC5C7' }} />
+                return <div key={d} title={fmt(t)} style={{ height: `${Math.max(4, (t / max) * 100)}%`, background: t > goal ? 'var(--coral)' : 'var(--lilac)' }} />
               })}
             </div>
             <div aria-hidden="true" style={{ position: 'absolute', left: 0, right: 0, bottom: `${(goal / max) * 90}px`, borderTop: '2px dashed var(--ink)', opacity: 0.5 }} />

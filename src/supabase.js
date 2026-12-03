@@ -35,12 +35,12 @@ export function weekdayShort(iso) {
 }
 
 export const MOODS = [
-  { v: -3, label: 'Muito pra baixo', color: '#2B5C8A', ink: '#FFFFFF' },
-  { v: -2, label: 'Pra baixo', color: '#5A86B0', ink: '#FFFFFF' },
-  { v: -1, label: 'Um pouco pra baixo', color: '#9DB9D3', ink: '#1E2A33' },
-  { v: 0, label: 'Estável', color: '#D9DEE3', ink: '#1E2A33' },
-  { v: 1, label: 'Um pouco acelerada', color: '#F2C29B', ink: '#1E2A33' },
-  { v: 2, label: 'Acelerada', color: '#E8955A', ink: '#1E2A33' },
-  { v: 3, label: 'Muito acelerada', color: '#C9642B', ink: '#FFFFFF' },
+  { v: -3, label: 'Muito pra baixo', color: '#3D4FA8', ink: '#FFFFFF' },
+  { v: -2, label: 'Pra baixo', color: '#6E8BE0', ink: '#FFFFFF' },
+  { v: -1, label: 'Um pouco pra baixo', color: '#B4C3F2', ink: '#1E2050' },
+  { v: 0, label: 'Calma', color: '#E9DDE6', ink: '#3A2A4A' },
+  { v: 1, label: 'Um pouco acelerada', color: '#FFC6A8', ink: '#3A2A4A' },
+  { v: 2, label: 'Acelerada', color: '#FF8A6B', ink: '#3A2A4A' },
+  { v: 3, label: 'Muito acelerada', color: '#C85A49', ink: '#FFFFFF' },
 ]
 export const moodInfo = (v) => MOODS.find((m) => m.v === v)

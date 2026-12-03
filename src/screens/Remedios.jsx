@@ -147,7 +147,7 @@ export default function Remedios({ user, notify, go }) {
           <div className="between"><h2>Últimos 7 dias</h2><span className="small">{fullDays} de 7 completos</span></div>
           <div className="grid7">
             {perDay.map((x) => (
-              <div key={x.d} title={x.d} style={{ height: 36, borderRadius: 10, background: x.n === meds.length ? 'var(--accent)' : x.n > 0 ? '#9CC5C7' : '#fff', border: x.n === 0 ? '2px dashed #AEB8C1' : 0 }} />
+              <div key={x.d} title={x.d} style={{ height: 36, borderRadius: 10, background: x.n === meds.length ? 'var(--coral)' : x.n > 0 ? 'var(--peach-2)' : 'transparent', border: x.n === 0 ? '1.5px dashed var(--line)' : 0 }} />
             ))}
           </div>
           <div className="grid7 tiny" style={{ textAlign: 'center' }}>{days.map((d) => <span key={d}>{weekdayShort(d)}</span>)}</div>

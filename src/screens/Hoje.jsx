@@ -80,94 +80,110 @@ export default function Hoje({ user, notify, go }) {
   const dateLabel = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })
   const dayIndex = Math.floor(Date.now() / 86400000) % LEMBRETES.length
 
+  const level = mood ?? 0
+  const shift = -level * 18 // maré alta sobe a água
+  const setMoodSafe = (v) => { setMood(Math.max(-3, Math.min(3, v))); setSaved(false) }
+  const moodText = mood === null ? 'como você está?' : moodInfo(mood).label.toLowerCase()
+  const moodSub = mood === null ? 'use as setas ou os pontinhos' : mood === 0 ? 'no meio da escala' : mood < 0 ? 'maré mais baixa' : 'maré mais alta'
+
   return (
     <>
-      <div className="head">
-        <span className="small">{dateLabel.charAt(0).toUpperCase() + dateLabel.slice(1)}</span>
-        <h1>{hello}{name ? `, ${name}` : ''}</h1>
-        <span className="sub">{saved ? 'Você já registrou hoje. Pode ajustar se quiser.' : 'Como você está agora? Leva 30 segundos.'}</span>
+      <div className="head center">
+        <span className="tiny">{dateLabel}</span>
+        <h1>{hello}{name ? `, ${name}` : ''}.<br />Como está a maré?</h1>
       </div>
 
       {shortSleep && <div className="alert">Duas noites seguidas com menos de 6 h de sono. Pouco sono pode ser um sinal de alerta: tente descansar hoje e, se continuar, avise o psiquiatra.</div>}
-      {highDays >= 3 && <div className="alert">Vários dias recentes com humor acelerado. Vale olhar seus sinais de alerta na aba Apoio e pensar em antecipar a consulta.</div>}
-      {lowDays >= 3 && <div className="alert blue">Vários dias recentes mais pra baixo. Você não precisa passar por isso sozinha: fale com alguém de confiança ou com sua terapeuta. Na aba Apoio estão os contatos.</div>}
+      {highDays >= 3 && <div className="alert">Vários dias recentes com a maré alta. Vale olhar seus sinais de alerta na aba Apoio e pensar em antecipar a consulta.</div>}
+      {lowDays >= 3 && <div className="alert blue">Vários dias recentes com a maré baixa. Você não precisa passar por isso sozinha: fale com alguém de confiança ou com sua terapeuta. Na aba Apoio estão os contatos.</div>}
 
-      <section className="card">
-        <h2>Humor</h2>
-        <div className="grid7">
-          {MOODS.map((m) => (
-            <button key={m.v} aria-label={m.label} aria-pressed={mood === m.v} className={'mood' + (mood === m.v ? ' on' : '')}
-              style={{ background: m.color, color: m.ink }} onClick={() => { setMood(m.v); setSaved(false) }}>
-              {m.v > 0 ? '+' + m.v : m.v}
-            </button>
-          ))}
+      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, marginTop: 18 }}>
+        <div className="tide" aria-hidden="true">
+          <svg width="224" height="224" viewBox="0 0 224 224">
+            <circle cx="150" cy={62 + Math.max(0, level) * -6} r="26" fill="#FF8A6B" />
+            <path style={{ transform: `translateY(${shift}px)` }} d="M0 116 C 32 104, 64 128, 112 116 S 186 104, 224 116 L 224 300 L 0 300 Z" fill="#C9B8F2" />
+            <path style={{ transform: `translateY(${shift}px)` }} d="M0 132 C 38 120, 74 144, 112 132 S 190 120, 224 132 L 224 300 L 0 300 Z" fill="#9FB5F0" />
+            <path style={{ transform: `translateY(${shift}px)` }} d="M0 160 C 40 150, 76 172, 116 160 S 192 150, 224 160 L 224 300 L 0 300 Z" fill="#566EBD" />
+          </svg>
         </div>
-        <div className="between tiny"><span>Muito pra baixo</span><span>Estável</span><span>Muito acelerada</span></div>
-        <span style={{ fontSize: 14, fontWeight: 600, color: 'var(--accent)' }}>
-          {mood === null ? 'Toque no número que mais combina com hoje' : 'Hoje: ' + moodInfo(mood).label}
-        </span>
-
-        <div style={{ display: 'grid', gap: 10 }}>
-          <div className="box">
-            <span className="tiny">Quantas horas dormi</span>
-            <div className="between">
-              <button className="step" aria-label="Menos meia hora" onClick={() => setSleep(Math.max(0, sleep - 0.5))}>−</button>
-              <b style={{ fontFamily: 'Nunito, Inter, sans-serif', fontSize: 22, whiteSpace: 'nowrap' }}>{String(sleep).replace('.', ',')} h</b>
-              <button className="step" aria-label="Mais meia hora" onClick={() => setSleep(Math.min(16, sleep + 0.5))}>+</button>
-            </div>
+        <span style={{ marginTop: 14, fontSize: 32, fontWeight: 300, letterSpacing: '-0.02em' }} aria-live="polite">{moodText}</span>
+        <span className="tiny">{moodSub}</span>
+        <div className="row" style={{ gap: 14, marginTop: 8 }}>
+          <button className="arrow" style={{ background: 'var(--blue-soft)' }} aria-label="Maré mais baixa" onClick={() => setMoodSafe(level - 1)}>
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="M3 6l5 5 5-5" fill="none" stroke="#3D4FA8" strokeWidth="1.8" /></svg>
+          </button>
+          <div className="dots">
+            {MOODS.map((m) => (
+              <button key={m.v} aria-label={m.label} aria-pressed={mood === m.v} onClick={() => setMoodSafe(m.v)}>
+                <i className={mood === m.v ? 'on' : ''} style={{ background: m.v === 0 ? '#D9C9D6' : m.color }} />
+              </button>
+            ))}
           </div>
-          <div className="box">
-            <span className="tiny">Energia</span>
-            <div className="row" style={{ gap: 6 }}>
-              {['Baixa', 'Média', 'Alta'].map((l, i) => (
-                <button key={l} className={'pill' + (energy === i ? ' on' : '')} aria-pressed={energy === i} onClick={() => setEnergy(i)}>{l}</button>
-              ))}
-            </div>
+          <button className="arrow" style={{ background: 'var(--peach-2)' }} aria-label="Maré mais alta" onClick={() => setMoodSafe(level + 1)}>
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="M3 10l5-5 5 5" fill="none" stroke="#B4522A" strokeWidth="1.8" /></svg>
+          </button>
+        </div>
+      </div>
+
+      <div className="list" style={{ marginTop: 24 }}>
+        <div className="li">
+          <span className="li-label"><span className="dot" style={{ background: 'var(--lilac)' }} />Dormi</span>
+          <div className="row" style={{ gap: 2 }}>
+            <button className="step" aria-label="Menos meia hora" onClick={() => setSleep(Math.max(0, sleep - 0.5))}>−</button>
+            <span style={{ fontSize: 17, minWidth: 52, textAlign: 'center', whiteSpace: 'nowrap' }}>{String(sleep).replace('.', ',')} h</span>
+            <button className="step" aria-label="Mais meia hora" onClick={() => setSleep(Math.min(16, sleep + 0.5))}>+</button>
           </div>
         </div>
-
+        <div className="li">
+          <span className="li-label"><span className="dot" style={{ background: 'var(--amber)' }} />Energia</span>
+          <div className="row" style={{ gap: 2 }}>
+            {['baixa', 'média', 'alta'].map((l, i) => (
+              <button key={l} className={'opt' + (energy === i ? ' on' : '')} aria-pressed={energy === i} onClick={() => setEnergy(i)}>{l}</button>
+            ))}
+          </div>
+        </div>
         {meds.length === 0 ? (
-          <button className="check" onClick={() => go('remedios')}>
-            <span style={{ fontWeight: 600 }}>Cadastrar meus remédios</span><span className="tiny">abrir</span>
+          <button className="li" onClick={() => go('remedios')}>
+            <span className="li-label"><span className="dot" style={{ background: 'var(--coral)' }} />Cadastrar meus remédios</span>
+            <span className="tag">abrir</span>
           </button>
         ) : meds.map((m) => (
-          <button key={m.id} className={'check' + (taken[m.id] ? ' on' : '')} aria-pressed={!!taken[m.id]} onClick={() => toggleMed(m.id)}>
-            <span style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-              <span style={{ fontWeight: 600 }}>{m.name}</span>
-              <span className="tiny">{m.time_of_day.slice(0, 5)}{m.dose ? ' · ' + m.dose : ''}</span>
-            </span>
-            <span style={{ fontWeight: 600, fontSize: 14 }}>{taken[m.id] ? 'Tomei' : 'Marcar'}</span>
+          <button key={m.id} className="li" aria-pressed={!!taken[m.id]} onClick={() => toggleMed(m.id)}>
+            <span className="li-label"><span className="dot" style={{ background: 'var(--coral)' }} />{m.name} · {m.time_of_day.slice(0, 5)}</span>
+            <span className={'tag' + (taken[m.id] ? ' on' : '')}>{taken[m.id] ? 'tomado ✓' : 'marcar'}</span>
           </button>
         ))}
-
-        <label className="field">Quer anotar algo? (opcional, só você vê)
-          <input className="input" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Ex.: discuti no trabalho, dormi mal, dia bom" maxLength={500} />
+        <label className="li">
+          <span className="dot" style={{ background: 'var(--mint)' }} aria-hidden="true" />
+          <span className="sr">Anotação do dia (só você vê)</span>
+          <input className="bare" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Algo que queira lembrar de hoje…" maxLength={500} />
         </label>
-        <button className="btn" onClick={save} disabled={busy}>{busy ? 'Salvando…' : saved ? 'Atualizar registro' : 'Salvar registro'}</button>
-      </section>
+      </div>
 
-      <section className="card">
+      <button className="btn center" style={{ marginTop: 26 }} onClick={save} disabled={busy}>{busy ? 'Guardando…' : saved ? 'Atualizar' : 'Guardar'}</button>
+
+      <section className="card" style={{ marginTop: 34 }}>
         <div className="between">
           <h2>Sua semana</h2>
-          <button className="link" onClick={() => go('relatorio')}>Relatório p/ consulta</button>
+          <button className="link" onClick={() => go('relatorio')}>relatório p/ consulta</button>
         </div>
         <div className="bars" aria-hidden="true">
           {week.map((d) => {
             const m = d.mood !== undefined && d.mood !== null ? moodInfo(d.mood) : null
-            return <div key={d.day} style={{ height: m ? `${30 + (d.mood + 3) * 11}%` : '8%', background: m ? m.color : '#E6E9EC' }} />
+            return <div key={d.day} style={{ height: m ? `${30 + (d.mood + 3) * 11}%` : '10%', background: m ? (d.mood === 0 ? '#D9C9D6' : m.color) : 'var(--line)' }} />
           })}
         </div>
         <div className="grid7 tiny" style={{ textAlign: 'center' }}>
           {week.map((d) => <span key={d.day}>{weekdayShort(d.day)}</span>)}
         </div>
         <span className="small">
-          {recent.length === 0 ? 'Os registros dos últimos 7 dias aparecem aqui.' : `${recent.length} de 7 dias registrados. A altura e a cor mostram o humor (azul: mais pra baixo; laranja: mais acelerada).`}
+          {recent.length === 0 ? 'Seus registros dos últimos 7 dias aparecem aqui.' : `${recent.length} de 7 dias registrados. Azul: maré mais baixa; coral: maré mais alta.`}
         </span>
       </section>
 
       <section className="card soft">
-        <h2>Lembrete do dia</h2>
-        <span style={{ fontSize: 14, lineHeight: 1.5 }}>{LEMBRETES[dayIndex]}</span>
+        <span style={{ fontSize: 13, color: 'var(--coral-ink)', fontWeight: 500 }}>Lembrete do dia</span>
+        <span style={{ fontSize: 16, lineHeight: 1.5 }}>{LEMBRETES[dayIndex]}</span>
       </section>
     </>
   )

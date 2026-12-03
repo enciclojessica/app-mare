@@ -86,7 +86,7 @@ export default function Rumo({ user, notify }) {
           </label>
           <span style={{ fontSize: 13 }}>Algo pequeno e possível. Dá para trocar depois.</span>
           <div className="row">
-            <button className="btn" style={{ background: '#fff', color: 'var(--accent-dark)', flex: 1 }}>Salvar meta</button>
+            <button className="btn" style={{ background: '#fff', color: 'var(--ink)', flex: 1 }}>Salvar meta</button>
             {editing && <button type="button" className="btn" style={{ background: 'transparent', border: '1px solid #fff' }} onClick={() => setEditing(false)}>Cancelar</button>}
           </div>
         </form>
@@ -95,7 +95,7 @@ export default function Rumo({ user, notify }) {
           <div className="between"><span style={{ fontSize: 13 }}>Meta da semana</span>
             <button className="link" style={{ color: '#fff' }} onClick={() => { setNewGoal(goal.title); setEditing(true) }}>Editar</button>
           </div>
-          <span style={{ fontFamily: 'Nunito, Inter, sans-serif', fontSize: 20, fontWeight: 800, lineHeight: 1.3 }}>{goal.title}</span>
+          <span style={{ fontSize: 20, fontWeight: 800, lineHeight: 1.3 }}>{goal.title}</span>
           <div style={{ height: 8, borderRadius: 4, background: 'rgba(255,255,255,.25)' }}>
             <div style={{ width: steps.length ? `${(done / steps.length) * 100}%` : 0, height: 8, borderRadius: 4, background: '#fff' }} />
           </div>

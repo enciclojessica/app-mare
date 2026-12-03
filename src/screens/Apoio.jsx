@@ -108,10 +108,10 @@ export default function Apoio({ user, notify }) {
       </section>
 
       <section className="card">
-        <label className="field"><span style={{ fontFamily: 'Nunito, Inter, sans-serif', fontSize: 17, fontWeight: 700, color: 'var(--ink)' }}>O que me ajuda</span>
+        <label className="field"><span style={{ fontSize: 17, fontWeight: 700, color: 'var(--ink)' }}>O que me ajuda</span>
           <textarea className="input" value={s.helps} onChange={(e) => setS({ ...s, helps: e.target.value })} onBlur={() => save({ helps: s.helps })} placeholder="ex.: tomar banho de mar, ouvir música, conversar com alguém" />
         </label>
-        <label className="field"><span style={{ fontFamily: 'Nunito, Inter, sans-serif', fontSize: 17, fontWeight: 700, color: 'var(--ink)' }}>Como quero ser ajudada</span>
+        <label className="field"><span style={{ fontSize: 17, fontWeight: 700, color: 'var(--ink)' }}>Como quero ser ajudada</span>
           <textarea className="input" value={s.how_to_help} onChange={(e) => setS({ ...s, how_to_help: e.target.value })} onBlur={() => save({ how_to_help: s.how_to_help })} placeholder="ex.: me lembrar do remédio com calma, sem brigar" />
         </label>
         <span className="tiny">Salva sozinho quando você sai do campo.</span>
@@ -120,7 +120,7 @@ export default function Apoio({ user, notify }) {
       <section className="card">
         <div className="between">
           <span style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-            <span style={{ fontFamily: 'Nunito, Inter, sans-serif', fontSize: 16, fontWeight: 700 }}>Compartilhar resumo semanal</span>
+            <span style={{ fontSize: 16, fontWeight: 700 }}>Compartilhar resumo semanal</span>
             <span className="tiny">Humor, sono e remédios dos últimos 7 dias</span>
           </span>
           <span className={'toggle' + (sharing ? ' on' : '')} aria-hidden="true"><span /></span>
