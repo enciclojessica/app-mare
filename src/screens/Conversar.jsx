@@ -45,10 +45,10 @@ export default function Conversar({ user, notify, go }) {
     supabase.rpc('assistente_status').then(({ data, error }) => setStatus(error ? { ok: false, motivo: 'nao_configurado' } : data))
     Promise.all([
       supabase.from('goals').select('id,goal_steps(id)').eq('week_start', weekStart()).order('created_at', { ascending: false }).limit(1),
-      supabase.from('checkins').select('mood').eq('day', isoDay()).maybeSingle(),
+      supabase.from('checkins').select('*').eq('day', isoDay()).maybeSingle(),
     ]).then(([g, ck]) => {
       setMeta(g.data?.[0] || null)
-      setDiaDificil(ck.data?.mood !== undefined && ck.data?.mood !== null && ck.data.mood <= -2)
+      setDiaDificil(ck.data?.mood !== undefined && ck.data?.mood !== null && (ck.data.mood_min ?? ck.data.mood) <= -2)
     })
   }, [])
   useEffect(() => { if (msgs.length) fim.current?.scrollIntoView({ block: 'nearest' }) }, [msgs, enviando])

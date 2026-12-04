@@ -3,11 +3,16 @@ import { supabase, fotoUrl, isoDay, lastDays, weekdayShort, MOODS, moodInfo } fr
 import { LEMBRETES } from '../content.js'
 
 
+const horaDe = (iso) => new Date(iso).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
+
 export default function Hoje({ user, notify, go }) {
   const today = isoDay()
   const [name, setName] = useState('')
   const [foto, setFoto] = useState(null)
   const [mood, setMood] = useState(null)
+  const [ondas, setOndas] = useState([])
+  const [registrando, setRegistrando] = useState(false)
+  const [notaOnda, setNotaOnda] = useState('')
   const [sleep, setSleep] = useState(7)
   const [energy, setEnergy] = useState(1)
   const [note, setNote] = useState('')
@@ -19,12 +24,17 @@ export default function Hoje({ user, notify, go }) {
 
   async function load() {
     const days = lastDays(7)
-    const [st, ck, md, dl] = await Promise.all([
+    const [st, ckNovo, mdNovo, dl, on] = await Promise.all([
       supabase.from('settings').select('display_name').maybeSingle(),
-      supabase.from('checkins').select('day,mood,sleep_hours,energy,note').gte('day', days[0]).order('day'),
-      supabase.from('medications').select('id,name,dose,time_of_day').eq('active', true).order('time_of_day'),
-      supabase.from('dose_logs').select('medication_id,taken').eq('day', today),
+      supabase.from('checkins').select('day,mood,mood_min,mood_max,sleep_hours,energy,note').gte('day', days[0]).order('day'),
+      supabase.from('medications').select('id,name,dose,time_of_day,horarios').eq('active', true).order('time_of_day'),
+      supabase.from('dose_logs').select('*').eq('day', today),
+      supabase.from('ondas').select('*').eq('day', today).order('at'),
     ])
+    // Antes de rodar o SQL novo, as colunas novas não existem: cai para a consulta antiga.
+    const ck = ckNovo.error ? await supabase.from('checkins').select('day,mood,sleep_hours,energy,note').gte('day', days[0]).order('day') : ckNovo
+    const md = mdNovo.error ? await supabase.from('medications').select('id,name,dose,time_of_day').eq('active', true).order('time_of_day') : mdNovo
+    setOndas(on.data || [])
     setName(st.data?.display_name || user.user_metadata?.display_name || '')
     supabase.from('settings').select('avatar_path').maybeSingle().then(async ({ data }) => { if (data?.avatar_path) setFoto(await fotoUrl(data.avatar_path)) })
     const rows = ck.data || []
@@ -34,25 +44,52 @@ export default function Hoje({ user, notify, go }) {
       setMood(t.mood); setSleep(Number(t.sleep_hours ?? 7)); setEnergy(t.energy ?? 1); setNote(t.note || ''); setSaved(true)
     }
     setMeds(md.data || [])
-    setTaken(Object.fromEntries((dl.data || []).map((l) => [l.medication_id, l.taken])))
+    setTaken(Object.fromEntries((dl.data || []).map((l) => [l.medication_id + '|' + (l.horario || '').slice(0, 5), l.taken])))
   }
   useEffect(() => { load() }, []) // eslint-disable-line
 
-  async function toggleMed(id) {
-    const v = !taken[id]
-    setTaken({ ...taken, [id]: v })
+  // Uma linha por dose: o mesmo remédio pode ter vários horários.
+  const doses = meds
+    .flatMap((m) => (m.horarios?.length ? m.horarios : [m.time_of_day]).map((h) => ({ m, h: h.slice(0, 5) })))
+    .sort((a, b) => a.h.localeCompare(b.h))
+
+  async function toggleMed(id, h) {
+    const chave = id + '|' + h
+    const v = !taken[chave]
+    setTaken({ ...taken, [chave]: v })
     const { error } = await supabase.from('dose_logs').upsert(
-      { user_id: user.id, medication_id: id, day: today, taken: v },
-      { onConflict: 'medication_id,day' }
+      { user_id: user.id, medication_id: id, day: today, horario: h, taken: v },
+      { onConflict: 'medication_id,day,horario' }
     )
     if (error) notify('Não consegui salvar. Confira a internet.')
   }
 
+  async function registrarOnda() {
+    if (mood === null) { notify('Escolha primeiro como está a maré.'); return }
+    setRegistrando(true)
+    const linha = { user_id: user.id, day: today, mood }
+    if (notaOnda.trim()) linha.nota = notaOnda.trim()
+    const { data, error } = await supabase.from('ondas').insert(linha).select('*').single()
+    setRegistrando(false)
+    if (error) { notify('Não consegui registrar a onda. Confira a internet.'); return }
+    setOndas([...ondas, data])
+    setNotaOnda('')
+    notify('Onda registrada.')
+    load()
+  }
+
+  async function apagarOnda(o) {
+    if (!confirm('Apagar a onda das ' + horaDe(o.at) + '?')) return
+    const { error } = await supabase.from('ondas').delete().eq('id', o.id)
+    if (error) { notify('Não consegui apagar.'); return }
+    setOndas(ondas.filter((x) => x.id !== o.id))
+    load()
+  }
+
   async function save() {
-    if (mood === null) { notify('Escolha um número para o humor.'); return }
     setBusy(true)
     const { error } = await supabase.from('checkins').upsert(
-      { user_id: user.id, day: today, mood, sleep_hours: sleep, energy, note: note.trim() || null },
+      { user_id: user.id, day: today, sleep_hours: sleep, energy, note: note.trim() || null },
       { onConflict: 'user_id,day' }
     )
     setBusy(false)
@@ -66,8 +103,10 @@ export default function Hoje({ user, notify, go }) {
   const recent = week.filter((d) => d.mood !== undefined && d.mood !== null)
   const lastTwo = week.slice(-2)
   const shortSleep = lastTwo.length === 2 && lastTwo.every((d) => d.sleep_hours !== undefined && d.sleep_hours !== null && Number(d.sleep_hours) < 6)
-  const highDays = recent.slice(-5).filter((d) => d.mood >= 2).length
-  const lowDays = recent.slice(-5).filter((d) => d.mood <= -2).length
+  const alto = (d) => d.mood_max ?? d.mood
+  const baixo = (d) => d.mood_min ?? d.mood
+  const highDays = recent.slice(-5).filter((d) => alto(d) >= 2).length
+  const lowDays = recent.slice(-5).filter((d) => baixo(d) <= -2).length
 
   const hour = new Date().getHours()
   const hello = hour < 12 ? 'Bom dia' : hour < 18 ? 'Boa tarde' : 'Boa noite'
@@ -76,7 +115,7 @@ export default function Hoje({ user, notify, go }) {
 
   const level = mood ?? 0
   const shift = -level * 18 // maré alta sobe a água
-  const setMoodSafe = (v) => { setMood(Math.max(-3, Math.min(3, v))); setSaved(false) }
+  const setMoodSafe = (v) => setMood(Math.max(-3, Math.min(3, v)))
   const moodText = mood === null ? 'como você está?' : moodInfo(mood).label.toLowerCase()
   const moodSub = mood === null ? 'use as setas ou os pontinhos' : mood === 0 ? 'no meio da escala' : mood < 0 ? 'maré mais baixa' : 'maré mais alta'
 
@@ -121,7 +160,36 @@ export default function Hoje({ user, notify, go }) {
             <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="M3 10l5-5 5 5" fill="none" stroke="#B4522A" strokeWidth="1.8" /></svg>
           </button>
         </div>
+        <label style={{ width: '100%', marginTop: 14 }}>
+          <span className="sr">O que está acontecendo agora (opcional)</span>
+          <textarea className="input" rows={2} maxLength={1000} value={notaOnda} onChange={(e) => setNotaOnda(e.target.value)} placeholder="O que está acontecendo agora? (opcional)" style={{ minHeight: 64, resize: 'vertical' }} />
+        </label>
+        <button className="btn sm" style={{ marginTop: 10 }} onClick={registrarOnda} disabled={registrando || mood === null}>
+          {registrando ? 'Registrando…' : 'Registrar esta onda agora'}
+        </button>
+        <span className="tiny">Registre quantas vezes quiser ao longo do dia.</span>
       </div>
+
+      {ondas.length > 0 && (
+        <section className="card" style={{ marginTop: 18 }}>
+          <h2>Ondas de hoje</h2>
+          <div className="ondas" role="list">
+            {ondas.map((o) => {
+              const info = moodInfo(o.mood)
+              return (
+                <div key={o.id} className="onda" role="listitem">
+                  <div className="onda-linha">
+                    <span className="dot" style={{ background: o.mood === 0 ? '#D9C9D6' : info.color }} aria-hidden="true" />
+                    <span><b>{horaDe(o.at)}</b> {info.label.toLowerCase()}</span>
+                    <button className="link danger" style={{ minHeight: 32, padding: 0, marginLeft: 'auto' }} aria-label={'Apagar onda das ' + horaDe(o.at)} onClick={() => apagarOnda(o)}>apagar</button>
+                  </div>
+                  {o.nota && <p className="onda-nota">{o.nota}</p>}
+                </div>
+              )
+            })}
+          </div>
+        </section>
+      )}
 
       <div className="list" style={{ marginTop: 24 }}>
         <div className="li">
@@ -145,20 +213,22 @@ export default function Hoje({ user, notify, go }) {
             <span className="li-label"><span className="dot" style={{ background: 'var(--coral)' }} />Cadastrar meus remédios</span>
             <span className="tag">abrir</span>
           </button>
-        ) : meds.map((m) => (
-          <button key={m.id} className="li" aria-pressed={!!taken[m.id]} onClick={() => toggleMed(m.id)}>
-            <span className="li-label"><span className="dot" style={{ background: 'var(--coral)' }} />{m.name} · {m.time_of_day.slice(0, 5)}</span>
-            <span className={'tag' + (taken[m.id] ? ' on' : '')}>{taken[m.id] ? 'tomado ✓' : 'marcar'}</span>
-          </button>
-        ))}
-        <label className="li">
-          <span className="dot" style={{ background: 'var(--mint)' }} aria-hidden="true" />
-          <span className="sr">Anotação do dia (só você vê)</span>
-          <input className="bare" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Algo que queira lembrar de hoje…" maxLength={500} />
+        ) : doses.map(({ m, h }) => {
+          const feito = !!taken[m.id + '|' + h]
+          return (
+            <button key={m.id + h} className="li" aria-pressed={feito} onClick={() => toggleMed(m.id, h)}>
+              <span className="li-label"><span className="dot" style={{ background: 'var(--coral)' }} />{m.name} · {h}</span>
+              <span className={'tag' + (feito ? ' on' : '')}>{feito ? 'tomado ✓' : 'marcar'}</span>
+            </button>
+          )
+        })}
+        <label className="li nota-dia">
+          <span className="li-label"><span className="dot" style={{ background: 'var(--mint)' }} aria-hidden="true" />Anotação do dia</span>
+          <textarea className="input" rows={3} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Algo que queira lembrar de hoje…" maxLength={2000} style={{ resize: 'vertical' }} />
         </label>
       </div>
 
-      <button className="btn center" style={{ marginTop: 26 }} onClick={save} disabled={busy}>{busy ? 'Guardando…' : saved ? 'Atualizar' : 'Guardar'}</button>
+      <button className="btn center" style={{ marginTop: 26 }} onClick={save} disabled={busy}>{busy ? 'Guardando…' : saved ? 'Atualizar sono, energia e anotação' : 'Guardar sono, energia e anotação'}</button>
 
       <section className="card" style={{ marginTop: 34 }}>
         <div className="between">
@@ -167,15 +237,18 @@ export default function Hoje({ user, notify, go }) {
         </div>
         <div className="bars" aria-hidden="true">
           {week.map((d) => {
-            const m = d.mood !== undefined && d.mood !== null ? moodInfo(d.mood) : null
-            return <div key={d.day} style={{ height: m ? `${30 + (d.mood + 3) * 11}%` : '10%', background: m ? (d.mood === 0 ? '#D9C9D6' : m.color) : 'var(--line)' }} />
+            if (d.mood === undefined || d.mood === null) return <div key={d.day} className="faixa"><i style={{ bottom: 0, height: '10%', background: 'var(--line)' }} /></div>
+            const lo = baixo(d), hi = alto(d)
+            const extremo = Math.abs(lo) > Math.abs(hi) ? lo : hi
+            const cor = extremo === 0 ? '#D9C9D6' : moodInfo(extremo).color
+            return <div key={d.day} className="faixa"><i style={{ bottom: `${((lo + 3) / 6) * 82}%`, height: `${Math.max(((hi - lo) / 6) * 82, 0) + 18}%`, background: cor }} /></div>
           })}
         </div>
         <div className="grid7 tiny" style={{ textAlign: 'center' }}>
           {week.map((d) => <span key={d.day}>{weekdayShort(d.day)}</span>)}
         </div>
         <span className="small">
-          {recent.length === 0 ? 'Seus registros dos últimos 7 dias aparecem aqui.' : `${recent.length} de 7 dias registrados. Azul: maré mais baixa; coral: maré mais alta.`}
+          {recent.length === 0 ? 'Seus registros dos últimos 7 dias aparecem aqui.' : `${recent.length} de 7 dias registrados. Cada barra vai da onda mais baixa à mais alta do dia. Azul: maré mais baixa; coral: maré mais alta.`}
         </span>
       </section>
 

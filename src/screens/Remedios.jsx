@@ -3,6 +3,9 @@ import { supabase, isoDay, lastDays, weekdayShort } from '../supabase.js'
 import { baixarLembretes } from '../calendario.js'
 
 const KIND = { psiquiatra: 'Psiquiatra', terapia: 'Terapia', outro: 'Consulta' }
+const SUGESTOES = ['Transtorno bipolar', 'Hipertensão', 'Endometriose']
+
+const horariosDe = (m) => (m.horarios?.length ? m.horarios : [m.time_of_day]).map((h) => h.slice(0, 5)).sort()
 
 export default function Remedios({ user, notify, go }) {
   const today = isoDay()
@@ -10,31 +13,55 @@ export default function Remedios({ user, notify, go }) {
   const [meds, setMeds] = useState([])
   const [logs, setLogs] = useState([])
   const [appts, setAppts] = useState([])
+  const [conds, setConds] = useState([])
+  const [novaCond, setNovaCond] = useState('')
+  const [semColunas, setSemColunas] = useState(false)
   const [form, setForm] = useState(null)
   const [aform, setAform] = useState(null)
 
   async function load() {
-    const [md, dl, ap] = await Promise.all([
+    const [mdNovo, dl, ap, cd] = await Promise.all([
       supabase.from('medications').select('*').eq('active', true).order('time_of_day'),
-      supabase.from('dose_logs').select('medication_id,day,taken').gte('day', days[0]),
+      supabase.from('dose_logs').select('*').gte('day', days[0]),
       supabase.from('appointments').select('*').order('starts_at'),
+      supabase.from('condicoes').select('id,nome').order('created_at'),
     ])
-    setMeds(md.data || []); setLogs(dl.data || []); setAppts(ap.data || [])
+    setSemColunas(!!cd.error)
+    setMeds(mdNovo.data || []); setLogs(dl.data || []); setAppts(ap.data || []); setConds(cd.data || [])
   }
   useEffect(() => { load() }, []) // eslint-disable-line
 
-  const takenOn = (id, d) => logs.some((l) => l.medication_id === id && l.day === d && l.taken)
+  const takenOn = (id, h, d) => logs.some((l) => l.medication_id === id && l.day === d && (l.horario || '').slice(0, 5) === h && l.taken)
 
-  async function toggle(id) {
-    const v = !takenOn(id, today)
-    setLogs([...logs.filter((l) => !(l.medication_id === id && l.day === today)), { medication_id: id, day: today, taken: v }])
-    const { error } = await supabase.from('dose_logs').upsert({ user_id: user.id, medication_id: id, day: today, taken: v }, { onConflict: 'medication_id,day' })
+  async function toggle(id, h) {
+    const v = !takenOn(id, h, today)
+    setLogs([...logs.filter((l) => !(l.medication_id === id && l.day === today && (l.horario || '').slice(0, 5) === h)), { medication_id: id, day: today, horario: h, taken: v }])
+    const { error } = await supabase.from('dose_logs').upsert({ user_id: user.id, medication_id: id, day: today, horario: h, taken: v }, { onConflict: 'medication_id,day,horario' })
     if (error) notify('Não consegui salvar. Confira a internet.')
+  }
+
+  async function addCond(nome) {
+    const n = nome.trim()
+    if (!n) return
+    if (conds.some((c) => c.nome.toLowerCase() === n.toLowerCase())) { setNovaCond(''); return }
+    const { error } = await supabase.from('condicoes').insert({ user_id: user.id, nome: n })
+    if (error) { notify('Não consegui salvar.'); return }
+    setNovaCond(''); load()
+  }
+
+  async function removeCond(c) {
+    if (!confirm(`Tirar "${c.nome}" da lista? Os remédios ligados a ela continuam, só ficam sem condição.`)) return
+    const { error } = await supabase.from('condicoes').delete().eq('id', c.id)
+    if (error) { notify('Não consegui apagar.'); return }
+    load()
   }
 
   async function saveMed(e) {
     e.preventDefault()
-    const row = { name: form.name.trim(), dose: form.dose.trim() || null, time_of_day: form.time }
+    const hs = [...new Set(form.horarios.filter(Boolean))].sort()
+    if (!hs.length) { notify('Coloque pelo menos um horário.'); return }
+    const row = { name: form.name.trim(), dose: form.dose.trim() || null, time_of_day: hs[0] }
+    if (!semColunas) Object.assign(row, { horarios: hs, condicao_id: form.condicao_id || null })
     const q = form.id ? supabase.from('medications').update(row).eq('id', form.id) : supabase.from('medications').insert({ ...row, user_id: user.id })
     const { error } = await q
     if (error) { notify('Não consegui salvar.'); return }
@@ -68,42 +95,110 @@ export default function Remedios({ user, notify, go }) {
     notify(n ? 'Abra o arquivo para adicionar ao calendário do celular.' : 'Nenhum lembrete ligado. Escolha os lembretes em Ajustes.')
   }
 
-
-  const perDay = days.map((d) => ({ d, n: meds.filter((m) => takenOn(m.id, d)).length }))
-  const fullDays = perDay.filter((x) => meds.length && x.n === meds.length).length
+  const totalDoses = meds.reduce((n, m) => n + horariosDe(m).length, 0)
+  const perDay = days.map((d) => ({ d, n: meds.reduce((n, m) => n + horariosDe(m).filter((h) => takenOn(m.id, h, d)).length, 0) }))
+  const fullDays = perDay.filter((x) => totalDoses && x.n >= totalDoses).length
   const upcoming = appts.filter((a) => a.weekly || new Date(a.starts_at) > new Date(Date.now() - 3600000))
+  const nomeCond = (id) => conds.find((c) => c.id === id)?.nome
+  const sugestoes = SUGESTOES.filter((s) => !conds.some((c) => c.nome.toLowerCase() === s.toLowerCase()))
+
+  // Agrupa os remédios por condição, na ordem em que as condições foram cadastradas.
+  const grupos = [
+    ...conds.map((c) => ({ nome: c.nome, lista: meds.filter((m) => m.condicao_id === c.id) })),
+    { nome: conds.length ? 'Sem condição' : null, lista: meds.filter((m) => !m.condicao_id || !nomeCond(m.condicao_id)) },
+  ].filter((g) => g.lista.length)
 
   return (
     <>
       <div className="head">
         <h1>Remédios e consultas</h1>
-        <span className="sub">Tratamento é o conjunto: remédio, terapia e psiquiatra.</span>
+        <span className="sub">Todos os seus tratamentos num lugar só.</span>
       </div>
+
+      {!semColunas && (
+        <section className="card">
+          <h2>Minhas condições de saúde</h2>
+          {conds.length === 0 && <span className="small">Cadastre as condições que você trata. Depois dá para ligar cada remédio a uma delas.</span>}
+          {conds.length > 0 && (
+            <div className="row" style={{ flexWrap: 'wrap' }}>
+              {conds.map((c) => (
+                <span key={c.id} className="chip" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '0 6px 0 14px' }}>
+                  {c.nome}
+                  <button className="link" style={{ minHeight: 36, minWidth: 32, padding: 0 }} aria-label={'Tirar ' + c.nome} onClick={() => removeCond(c)}>×</button>
+                </span>
+              ))}
+            </div>
+          )}
+          <form className="row" onSubmit={(e) => { e.preventDefault(); addCond(novaCond) }}>
+            <label style={{ flex: 1 }}><span className="sr">Nova condição</span>
+              <input className="input" value={novaCond} maxLength={80} onChange={(e) => setNovaCond(e.target.value)} placeholder="Ex.: hipertensão" />
+            </label>
+            <button className="btn sm" disabled={!novaCond.trim()}>Adicionar</button>
+          </form>
+          {sugestoes.length > 0 && (
+            <div className="row" style={{ flexWrap: 'wrap' }}>
+              {sugestoes.map((s) => <button key={s} className="chip" style={{ padding: '0 12px', background: '#fff', fontWeight: 400 }} onClick={() => addCond(s)}>+ {s}</button>)}
+            </div>
+          )}
+        </section>
+      )}
 
       <section className="card">
         <div className="between"><h2>Hoje</h2>
-          <button className="link" onClick={() => setForm({ name: '', dose: '', time: '08:00' })}>+ Adicionar</button>
+          <button className="link" onClick={() => setForm({ name: '', dose: '', horarios: ['08:00'], condicao_id: '' })}>+ Adicionar remédio</button>
         </div>
-        {meds.length === 0 && <span className="small">Cadastre os remédios exatamente como estão na receita (nome, dose e horário).</span>}
-        {meds.map((m) => (
-          <div key={m.id} className="row">
-            <button className={'check' + (takenOn(m.id, today) ? ' on' : '')} aria-pressed={takenOn(m.id, today)} onClick={() => toggle(m.id)}>
-              <span style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                <span style={{ fontWeight: 600 }}>{m.name}</span>
-                <span className="tiny">{m.time_of_day.slice(0, 5)}{m.dose ? ' · ' + m.dose : ''}</span>
-              </span>
-              <span style={{ fontWeight: 600, fontSize: 14 }}>{takenOn(m.id, today) ? 'Tomei' : 'Marcar'}</span>
-            </button>
-            <button className="link" aria-label={'Editar ' + m.name} onClick={() => setForm({ id: m.id, name: m.name, dose: m.dose || '', time: m.time_of_day.slice(0, 5) })}>Editar</button>
+        {meds.length === 0 && <span className="small">Cadastre os remédios exatamente como estão na receita (nome, dose e horários).</span>}
+        {grupos.map((g) => (
+          <div key={g.nome || 'todos'} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            {g.nome && <span className="tiny" style={{ fontWeight: 600, color: 'var(--coral-ink)' }}>{g.nome}</span>}
+            {g.lista.map((m) => (
+              <div key={m.id} style={{ display: 'flex', flexDirection: 'column', gap: 8, paddingTop: 10, borderTop: '1px solid var(--line)' }}>
+                <div className="between">
+                  <span style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                    <span style={{ fontWeight: 600 }}>{m.name}</span>
+                    {m.dose && <span className="tiny">{m.dose}</span>}
+                  </span>
+                  <button className="link" aria-label={'Editar ' + m.name} onClick={() => setForm({ id: m.id, name: m.name, dose: m.dose || '', horarios: horariosDe(m), condicao_id: m.condicao_id || '' })}>Editar</button>
+                </div>
+                <div className="row" style={{ flexWrap: 'wrap', gap: 8 }}>
+                  {horariosDe(m).map((h) => {
+                    const feito = takenOn(m.id, h, today)
+                    return (
+                      <button key={h} className={'dose' + (feito ? ' on' : '')} aria-pressed={feito} aria-label={`${m.name} das ${h}`} onClick={() => toggle(m.id, h)}>
+                        <span>{h}</span>
+                        <span>{feito ? 'tomei ✓' : 'marcar'}</span>
+                      </button>
+                    )
+                  })}
+                </div>
+              </div>
+            ))}
           </div>
         ))}
         {form && (
           <form className="box" onSubmit={saveMed}>
             <label className="field">Nome do remédio<input className="input" required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></label>
-            <div className="grid2">
-              <label className="field">Dose<input className="input" value={form.dose} placeholder="ex.: 1 comprimido" onChange={(e) => setForm({ ...form, dose: e.target.value })} /></label>
-              <label className="field">Horário<input className="input" type="time" required value={form.time} onChange={(e) => setForm({ ...form, time: e.target.value })} /></label>
-            </div>
+            <label className="field">Dose<input className="input" value={form.dose} placeholder="ex.: 1 comprimido" onChange={(e) => setForm({ ...form, dose: e.target.value })} /></label>
+            {!semColunas && (
+              <label className="field">Para qual condição
+                <select className="input" value={form.condicao_id} onChange={(e) => setForm({ ...form, condicao_id: e.target.value })}>
+                  <option value="">Nenhuma</option>
+                  {conds.map((c) => <option key={c.id} value={c.id}>{c.nome}</option>)}
+                </select>
+              </label>
+            )}
+            <span className="tiny" style={{ color: 'var(--ink)' }}>Horários</span>
+            {form.horarios.map((h, i) => (
+              <div key={i} className="row">
+                <label style={{ flex: 1 }}><span className="sr">{'Horário ' + (i + 1)}</span>
+                  <input className="input" type="time" required value={h} onChange={(e) => setForm({ ...form, horarios: form.horarios.map((x, j) => (j === i ? e.target.value : x)) })} />
+                </label>
+                {form.horarios.length > 1 && <button type="button" className="link danger" aria-label={'Tirar horário ' + (i + 1)} onClick={() => setForm({ ...form, horarios: form.horarios.filter((_, j) => j !== i) })}>tirar</button>}
+              </div>
+            ))}
+            {!semColunas && form.horarios.length < 8 && (
+              <button type="button" className="link" style={{ alignSelf: 'flex-start' }} onClick={() => setForm({ ...form, horarios: [...form.horarios, '20:00'] })}>+ outro horário</button>
+            )}
             <div className="row">
               <button className="btn sm" style={{ flex: 1 }}>Salvar</button>
               <button type="button" className="btn sm ghost" onClick={() => setForm(null)}>Cancelar</button>
@@ -118,11 +213,11 @@ export default function Remedios({ user, notify, go }) {
           <div className="between"><h2>Últimos 7 dias</h2><span className="small">{fullDays} de 7 completos</span></div>
           <div className="grid7">
             {perDay.map((x) => (
-              <div key={x.d} title={x.d} style={{ height: 36, borderRadius: 10, background: x.n === meds.length ? 'var(--coral)' : x.n > 0 ? 'var(--peach-2)' : 'transparent', border: x.n === 0 ? '1.5px dashed var(--line)' : 0 }} />
+              <div key={x.d} title={`${x.d}: ${x.n} de ${totalDoses}`} style={{ height: 36, borderRadius: 10, background: x.n >= totalDoses ? 'var(--coral)' : x.n > 0 ? 'var(--peach-2)' : 'transparent', border: x.n === 0 ? '1.5px dashed var(--line)' : 0 }} />
             ))}
           </div>
           <div className="grid7 tiny" style={{ textAlign: 'center' }}>{days.map((d) => <span key={d}>{weekdayShort(d)}</span>)}</div>
-          <span className="small">Esqueceu um dia? Tudo bem. Não dobre a dose por conta própria: em caso de dúvida, pergunte ao psiquiatra ou ao farmacêutico.</span>
+          <span className="small">Esqueceu uma dose? Tudo bem. Não dobre a dose por conta própria: em caso de dúvida, pergunte ao médico ou ao farmacêutico.</span>
         </section>
       )}
 
@@ -130,7 +225,7 @@ export default function Remedios({ user, notify, go }) {
         <h2>Por que continuar, mesmo bem</h2>
         <span style={{ fontSize: 14, lineHeight: 1.5 }}>Os remédios para o transtorno bipolar agem principalmente prevenindo novas crises. Sentir-se bem costuma ser sinal de que estão funcionando, não de que já dá para parar.</span>
         <span style={{ fontSize: 14, lineHeight: 1.5 }}>Efeito colateral incomodando? Anote no registro do dia e leve para a consulta: muitas vezes dá para ajustar.</span>
-        <span style={{ fontSize: 14, lineHeight: 1.5, fontWeight: 600 }}>Nunca pare ou mude a dose sem falar com o psiquiatra.</span>
+        <span style={{ fontSize: 14, lineHeight: 1.5, fontWeight: 600 }}>Nunca pare ou mude a dose de nenhum remédio sem falar com o médico que receitou.</span>
       </section>
 
       <section className="card">
@@ -158,7 +253,7 @@ export default function Remedios({ user, notify, go }) {
                 <button type="button" key={k} className={'chip' + (aform.kind === k ? ' on' : '')} style={{ background: aform.kind === k ? undefined : '#fff' }} onClick={() => setAform({ ...aform, kind: k })}>{l}</button>
               ))}
             </div>
-            <label className="field">Com quem / onde (opcional)<input className="input" value={aform.label} onChange={(e) => setAform({ ...aform, label: e.target.value })} /></label>
+            <label className="field">Com quem / onde (opcional)<input className="input" value={aform.label} placeholder={aform.kind === 'outro' ? 'ex.: ginecologista, cardiologista' : ''} onChange={(e) => setAform({ ...aform, label: e.target.value })} /></label>
             <label className="field">Data e hora<input className="input" type="datetime-local" required value={aform.when} onChange={(e) => setAform({ ...aform, when: e.target.value })} /></label>
             <label className="row small"><input type="checkbox" checked={aform.weekly} onChange={(e) => setAform({ ...aform, weekly: e.target.checked })} style={{ width: 22, height: 22 }} /> Repete toda semana</label>
             <div className="row">

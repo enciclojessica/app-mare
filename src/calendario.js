@@ -22,9 +22,10 @@ function evento(uid, inicio, duracao, titulo, extra, alarmes) {
 export function montarIcs({ meds, appts, prefs, celularHora }) {
   const p = { ...LEMBRETES_PADRAO, ...(prefs || {}) }
   const ev = []
-  if (p.remedios) meds.forEach((m) => ev.push(evento(`mare-med-${m.id}`, hoje(m.time_of_day), 'PT5M',
+  if (p.remedios) meds.forEach((m) => (m.horarios?.length ? m.horarios : [m.time_of_day]).forEach((h) => ev.push(evento(
+    `mare-med-${m.id}-${h.slice(0, 5).replace(':', '')}`, hoje(h), 'PT5M',
     `Remédio: ${m.name}${m.dose ? ' (' + m.dose + ')' : ''}`, ['RRULE:FREQ=DAILY'],
-    [[p.remedio_antes ? `-PT${p.remedio_antes}M` : 'PT0M', 'Hora do remédio']])))
+    [[p.remedio_antes ? `-PT${p.remedio_antes}M` : 'PT0M', 'Hora do remédio']]))))
   if (p.consultas) appts.forEach((a) => ev.push(evento(`mare-appt-${a.id}`, new Date(a.starts_at), 'PT1H',
     `${KIND[a.kind]}${a.label ? ' - ' + a.label : ''}`, a.weekly ? ['RRULE:FREQ=WEEKLY'] : [],
     [['-P1D', 'Consulta amanhã'], ['-PT2H', 'Consulta em 2 horas']])))
@@ -36,7 +37,7 @@ export function montarIcs({ meds, appts, prefs, celularHora }) {
 // Busca os dados, monta o arquivo e baixa. Devolve quantos lembretes entraram.
 export async function baixarLembretes() {
   const [md, ap, st] = await Promise.all([
-    supabase.from('medications').select('id,name,dose,time_of_day').eq('active', true),
+    supabase.from('medications').select('*').eq('active', true),
     supabase.from('appointments').select('id,kind,label,starts_at,weekly'),
     supabase.from('settings').select('lembretes,phone_off_time').maybeSingle(),
   ])
