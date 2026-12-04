@@ -122,3 +122,14 @@ textarea.input { padding: 12px 14px; min-height: 84px; resize: vertical; }
 .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .avatar.grande { width: 88px; height: 88px; border-radius: 44px; font-size: 32px; }
 .btn-ajustes { position: absolute; top: 10px; right: 16px; display: flex; align-items: center; gap: 8px; background: none; border: 0; padding: 4px; min-height: 44px; color: var(--muted); font-size: 13px; }
+
+/* Ondas do dia e faixa da semana */
+.ondas { display: flex; flex-direction: column; }
+.onda { display: flex; align-items: center; gap: 12px; min-height: 48px; border-top: 1px solid var(--line); font-size: 15px; }
+.onda:first-child { border-top: 0; }
+.bars .faixa { position: relative; height: 100%; border-radius: 0; }
+.bars .faixa i { position: absolute; left: 22%; right: 22%; border-radius: 999px; display: block; }
+.dose { flex: 1 1 130px; min-height: 48px; border-radius: 24px; border: 0; padding: 0 16px; display: flex; justify-content: space-between; align-items: center; gap: 10px; background: var(--peach); color: var(--ink); font-size: 15px; }
+.dose span:last-child { font-size: 13px; font-weight: 600; color: var(--muted); }
+.dose.on { background: var(--coral); color: #3A1C12; }
+.dose.on span:last-child { color: #3A1C12; }

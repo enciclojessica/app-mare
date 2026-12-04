@@ -24,14 +24,14 @@ export default function Rumo({ user, notify, go }) {
   async function load() {
     const [g, ck] = await Promise.all([
       supabase.from('goals').select('id,title,week_start,goal_steps(id,title,minutes,done,position)').order('week_start', { ascending: false }).order('created_at', { ascending: false }).limit(6),
-      supabase.from('checkins').select('mood').eq('day', isoDay()).maybeSingle(),
+      supabase.from('checkins').select('*').eq('day', isoDay()).maybeSingle(),
     ])
     const all = g.data || []
     const cur = all.find((x) => x.week_start === ws) || null
     setGoal(cur)
     setSteps(cur ? [...cur.goal_steps].sort((a, b) => a.position - b.position) : [])
     setPast(all.filter((x) => x.week_start !== ws).slice(0, 4))
-    setLowDay(ck.data?.mood !== undefined && ck.data?.mood !== null && ck.data.mood <= -2)
+    setLowDay(ck.data?.mood !== undefined && ck.data?.mood !== null && (ck.data.mood_min ?? ck.data.mood) <= -2)
   }
   useEffect(() => { load() }, []) // eslint-disable-line
 
