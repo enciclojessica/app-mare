@@ -12,7 +12,7 @@ export default function Relatorio({ go }) {
         supabase.from('checkins').select('day,mood,mood_min,mood_max,sleep_hours,energy,note').gte('day', days[0]).order('day'),
         supabase.from('medications').select('*').eq('active', true),
         supabase.from('dose_logs').select('medication_id,day,taken').gte('day', days[0]),
-        supabase.from('ondas').select('day,mood').gte('day', days[0]),
+        supabase.from('ondas').select('*').gte('day', days[0]).order('at'),
         supabase.from('condicoes').select('id,nome').order('created_at'),
       ])
       const ck = ckNovo.error ? await supabase.from('checkins').select('day,mood,sleep_hours,energy,note').gte('day', days[0]).order('day') : ckNovo
@@ -30,6 +30,7 @@ export default function Relatorio({ go }) {
   const nOndas = (d) => ondas.filter((o) => o.day === d).length
   const sinal = (v) => (v > 0 ? '+' : '') + v
   const nomeCond = (id) => conds.find((c) => c.id === id)?.nome
+  const notasOndas = (d) => ondas.filter((o) => o.day === d && o.nota).map((o) => new Date(o.at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) + ': ' + o.nota)
   const fmtD = (d) => new Date(d + 'T12:00:00').toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })
   const moods = ck.filter((c) => c.mood !== null)
   const sleeps = ck.filter((c) => c.sleep_hours !== null).map((c) => Number(c.sleep_hours))
@@ -69,7 +70,7 @@ export default function Relatorio({ go }) {
                 <td>{c && c.sleep_hours !== null ? String(Number(c.sleep_hours)).replace('.', ',') + ' h' : '–'}</td>
                 <td>{c && c.energy !== null ? energy[c.energy] : '–'}</td>
                 <td>{totalDoses ? `${takenOn(d)}/${totalDoses}` : '–'}</td>
-                <td>{c?.note || ''}</td>
+                <td style={{ whiteSpace: 'pre-wrap' }}>{[c?.note, ...notasOndas(d)].filter(Boolean).join('\n')}</td>
               </tr>
             )
           })}

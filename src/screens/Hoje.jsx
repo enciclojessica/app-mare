@@ -12,6 +12,7 @@ export default function Hoje({ user, notify, go }) {
   const [mood, setMood] = useState(null)
   const [ondas, setOndas] = useState([])
   const [registrando, setRegistrando] = useState(false)
+  const [notaOnda, setNotaOnda] = useState('')
   const [sleep, setSleep] = useState(7)
   const [energy, setEnergy] = useState(1)
   const [note, setNote] = useState('')
@@ -28,7 +29,7 @@ export default function Hoje({ user, notify, go }) {
       supabase.from('checkins').select('day,mood,mood_min,mood_max,sleep_hours,energy,note').gte('day', days[0]).order('day'),
       supabase.from('medications').select('id,name,dose,time_of_day,horarios').eq('active', true).order('time_of_day'),
       supabase.from('dose_logs').select('*').eq('day', today),
-      supabase.from('ondas').select('id,at,mood').eq('day', today).order('at'),
+      supabase.from('ondas').select('*').eq('day', today).order('at'),
     ])
     // Antes de rodar o SQL novo, as colunas novas não existem: cai para a consulta antiga.
     const ck = ckNovo.error ? await supabase.from('checkins').select('day,mood,sleep_hours,energy,note').gte('day', days[0]).order('day') : ckNovo
@@ -66,10 +67,13 @@ export default function Hoje({ user, notify, go }) {
   async function registrarOnda() {
     if (mood === null) { notify('Escolha primeiro como está a maré.'); return }
     setRegistrando(true)
-    const { data, error } = await supabase.from('ondas').insert({ user_id: user.id, day: today, mood }).select('id,at,mood').single()
+    const linha = { user_id: user.id, day: today, mood }
+    if (notaOnda.trim()) linha.nota = notaOnda.trim()
+    const { data, error } = await supabase.from('ondas').insert(linha).select('*').single()
     setRegistrando(false)
     if (error) { notify('Não consegui registrar a onda. Confira a internet.'); return }
     setOndas([...ondas, data])
+    setNotaOnda('')
     notify('Onda registrada.')
     load()
   }
@@ -156,7 +160,11 @@ export default function Hoje({ user, notify, go }) {
             <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="M3 10l5-5 5 5" fill="none" stroke="#B4522A" strokeWidth="1.8" /></svg>
           </button>
         </div>
-        <button className="btn sm" style={{ marginTop: 14 }} onClick={registrarOnda} disabled={registrando || mood === null}>
+        <label style={{ width: '100%', marginTop: 14 }}>
+          <span className="sr">O que está acontecendo agora (opcional)</span>
+          <textarea className="input" rows={2} maxLength={1000} value={notaOnda} onChange={(e) => setNotaOnda(e.target.value)} placeholder="O que está acontecendo agora? (opcional)" style={{ minHeight: 64, resize: 'vertical' }} />
+        </label>
+        <button className="btn sm" style={{ marginTop: 10 }} onClick={registrarOnda} disabled={registrando || mood === null}>
           {registrando ? 'Registrando…' : 'Registrar esta onda agora'}
         </button>
         <span className="tiny">Registre quantas vezes quiser ao longo do dia.</span>
@@ -170,9 +178,12 @@ export default function Hoje({ user, notify, go }) {
               const info = moodInfo(o.mood)
               return (
                 <div key={o.id} className="onda" role="listitem">
-                  <span className="dot" style={{ background: o.mood === 0 ? '#D9C9D6' : info.color }} aria-hidden="true" />
-                  <span><b>{horaDe(o.at)}</b> {info.label.toLowerCase()}</span>
-                  <button className="link danger" style={{ minHeight: 32, padding: 0, marginLeft: 'auto' }} aria-label={'Apagar onda das ' + horaDe(o.at)} onClick={() => apagarOnda(o)}>apagar</button>
+                  <div className="onda-linha">
+                    <span className="dot" style={{ background: o.mood === 0 ? '#D9C9D6' : info.color }} aria-hidden="true" />
+                    <span><b>{horaDe(o.at)}</b> {info.label.toLowerCase()}</span>
+                    <button className="link danger" style={{ minHeight: 32, padding: 0, marginLeft: 'auto' }} aria-label={'Apagar onda das ' + horaDe(o.at)} onClick={() => apagarOnda(o)}>apagar</button>
+                  </div>
+                  {o.nota && <p className="onda-nota">{o.nota}</p>}
                 </div>
               )
             })}
@@ -211,10 +222,9 @@ export default function Hoje({ user, notify, go }) {
             </button>
           )
         })}
-        <label className="li">
-          <span className="dot" style={{ background: 'var(--mint)' }} aria-hidden="true" />
-          <span className="sr">Anotação do dia (só você vê)</span>
-          <input className="bare" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Algo que queira lembrar de hoje…" maxLength={500} />
+        <label className="li nota-dia">
+          <span className="li-label"><span className="dot" style={{ background: 'var(--mint)' }} aria-hidden="true" />Anotação do dia</span>
+          <textarea className="input" rows={3} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Algo que queira lembrar de hoje…" maxLength={2000} style={{ resize: 'vertical' }} />
         </label>
       </div>
 

@@ -7,7 +7,8 @@ create table public.ondas (
   user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
   at timestamptz not null default now(),
   day date not null default (now() at time zone 'America/Sao_Paulo')::date,
-  mood smallint not null check (mood between -3 and 3)
+  mood smallint not null check (mood between -3 and 3),
+  nota text check (char_length(nota) <= 1000)
 );
 alter table public.ondas enable row level security;
 create policy "dono_select" on public.ondas for select to authenticated using ((select auth.uid()) = user_id);

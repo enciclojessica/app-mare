@@ -125,7 +125,10 @@ textarea.input { padding: 12px 14px; min-height: 84px; resize: vertical; }
 
 /* Ondas do dia e faixa da semana */
 .ondas { display: flex; flex-direction: column; }
-.onda { display: flex; align-items: center; gap: 12px; min-height: 48px; border-top: 1px solid var(--line); font-size: 15px; }
+.onda { display: flex; flex-direction: column; gap: 2px; padding: 6px 0 10px; border-top: 1px solid var(--line); font-size: 15px; }
+.onda-linha { display: flex; align-items: center; gap: 12px; min-height: 40px; }
+.onda-nota { margin: 0 0 0 22px; font-size: 14px; line-height: 1.5; color: var(--muted); white-space: pre-wrap; overflow-wrap: anywhere; }
+.li.nota-dia { flex-direction: column; align-items: stretch; gap: 10px; padding: 14px 0; }
 .onda:first-child { border-top: 0; }
 .bars .faixa { position: relative; height: 100%; border-radius: 0; }
 .bars .faixa i { position: absolute; left: 22%; right: 22%; border-radius: 999px; display: block; }
