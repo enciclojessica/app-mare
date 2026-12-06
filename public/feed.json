@@ -1,6 +1,34 @@
 {
-  "atualizado": "2026-12-03",
+  "atualizado": "2026-12-06",
   "itens": [
+    {
+      "id": "2026-12-06-litio-liberacao-prolongada-sus",
+      "tipo": "resumo",
+      "titulo": "Lítio de liberação prolongada foi incorporado ao SUS",
+      "resumo": "Em setembro de 2026, o Ministério da Saúde decidiu oferecer no SUS o carbonato de lítio de liberação prolongada de 450 mg para pessoas com transtorno bipolar (Portaria SCTIE/MS nº 56), e a rede tem até 180 dias para começar a oferta. Segundo a Conitec, ele controla as crises de forma parecida com o lítio comum, e alguns estudos sugerem menos tremor e mais facilidade para seguir o tratamento, mas a certeza dessa evidência é baixa a muito baixa. Converse com seu psiquiatra antes de mudar qualquer coisa no tratamento.",
+      "fonte": "Conitec, Ministério da Saúde (Relatório para a Sociedade nº 726)",
+      "url": "https://www.gov.br/conitec/pt-br/midias/relatorios/2026/sociedade/relatorio-para-sociedade-final-no-726-carbonato-de-litio-liberacao-prolongada-450-mg.pdf/@@download/file",
+      "adicionado": "2026-12-06"
+    },
+    {
+      "id": "2026-12-06-terapia-ritmo-social",
+      "tipo": "pesquisa",
+      "titulo": "Terapia focada em rotina e sono ajudou a estabilizar o dia a dia",
+      "resumo": "Um estudo feito no Egito com 63 pessoas com transtorno bipolar comparou quem fez 12 sessões semanais de terapia interpessoal e de ritmo social, que trabalha horários regulares de sono, refeições e atividades, com quem seguiu só o acompanhamento de costume. O grupo da terapia passou a ter uma rotina mais regular e melhor convívio social, e a melhora continuava três meses depois. É um estudo pequeno, feito em um só hospital e com acompanhamento curto, então o resultado ainda precisa ser confirmado.",
+      "fonte": "Journal of Clinical Medicine (El-Sayed e colegas, 2026)",
+      "url": "https://www.mdpi.com/2077-0383/15/3/1071",
+      "data": "2026-01-29",
+      "adicionado": "2026-12-06"
+    },
+    {
+      "id": "2026-12-06-nhs-vivendo-com-bipolar",
+      "tipo": "resumo",
+      "titulo": "Cuidados do dia a dia para conviver com o transtorno bipolar",
+      "resumo": "O serviço de saúde público do Reino Unido reúne cuidados práticos para quem vive com o transtorno: manter horários regulares, dormir bem, fazer atividade física, conhecer os próprios gatilhos e reduzir álcool e cafeína. A página também lembra de procurar a equipe de saúde quando o humor muda por muito tempo e indica grupos de apoio para familiares. O texto está em inglês.",
+      "fonte": "NHS (Reino Unido)",
+      "url": "https://www.nhs.uk/mental-health/conditions/bipolar-disorder/living-with/",
+      "adicionado": "2026-12-06"
+    },
     {
       "id": "2026-12-03-rcpsych-folheto",
       "tipo": "resumo",
