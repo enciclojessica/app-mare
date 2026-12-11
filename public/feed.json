@@ -1,6 +1,45 @@
 {
-  "atualizado": "2026-12-06",
+  "atualizado": "2026-12-11",
   "itens": [
+    {
+      "id": "2026-12-11-litio-memoria-metanalise",
+      "tipo": "pesquisa",
+      "titulo": "Lítio e memória: revisão de 30 estudos não achou piora na cognição geral",
+      "resumo": "Um grupo de trabalho da ISBD reuniu 30 estudos com 4.656 adultos com transtorno bipolar para ver como o lítio se relaciona com a memória e o raciocínio. Quem usava lítio teve resultados um pouco melhores em memória de trabalho e memória visual, um pouco mais lentos em velocidade de processamento e nenhuma diferença na cognição como um todo. Quase todos os estudos eram observacionais, então os autores pedem cautela: o lítio pode não ser a causa dessas diferenças. Converse com seu psiquiatra antes de mudar qualquer coisa no tratamento.",
+      "fonte": "Bipolar Disorders (revista científica), ISBD Targeting Cognition Task Force",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13817585/",
+      "data": "2026-11-30",
+      "adicionado": "2026-12-11"
+    },
+    {
+      "id": "2026-12-11-sono-anel-polaridades",
+      "tipo": "pesquisa",
+      "titulo": "Anel que mede o sono mostrou padrões diferentes em cada fase do humor",
+      "resumo": "Pesquisadores do Canadá acompanharam 178 adultos com transtorno bipolar por cerca de 16 meses usando um anel que registra o sono. Nas fases de hipomania, o sono foi mais curto e mais interrompido; na depressão, as pessoas dormiram mais; e nos períodos estáveis o sono foi mais regular. É um estudo observacional, com o humor relatado pelos próprios participantes, mas reforça que observar o sono ajuda a perceber mudanças cedo.",
+      "fonte": "Bipolar Disorders (revista científica)",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13817688/",
+      "data": "2026-11-30",
+      "adicionado": "2026-12-11"
+    },
+    {
+      "id": "2026-12-11-tempo-em-casa-sinal-precoce",
+      "tipo": "pesquisa",
+      "titulo": "Tempo passado em casa pode dar pistas de uma mudança de humor",
+      "resumo": "Um estudo alemão acompanhou por um ano 28 adultos com transtorno bipolar usando a localização do celular, com entrevistas a cada duas semanas. Ficar mais tempo em casa apareceu nas semanas antes de episódios depressivos, e ficar menos tempo em casa apareceu perto de episódios de mania ou hipomania. O estudo é pequeno e exploratório, e os autores dizem que esse sinal ainda não serve sozinho para prever crises, mas pode somar ao diário de humor e às conversas com a equipe.",
+      "fonte": "npj Digital Medicine (revista científica)",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13824273/",
+      "data": "2026-12-01",
+      "adicionado": "2026-12-11"
+    },
+    {
+      "id": "2026-12-11-nhs-tratamento",
+      "tipo": "resumo",
+      "titulo": "Como é o tratamento do transtorno bipolar, segundo o NHS",
+      "resumo": "A página do serviço público de saúde inglês explica que o transtorno bipolar não tem cura, mas pode ser bem controlado com um plano feito junto com a equipe, que combina remédios estabilizadores do humor e terapia, como a terapia cognitivo-comportamental. Também sugere rotina regular, sono bom, alimentação e exercício, além de conhecer os próprios gatilhos, como estresse e noites mal dormidas. O texto lembra que o remédio não deve ser interrompido sem orientação médica, mesmo quando a pessoa se sente bem. Converse com seu psiquiatra antes de mudar qualquer coisa no tratamento.",
+      "fonte": "NHS (serviço público de saúde do Reino Unido)",
+      "url": "https://www.nhs.uk/mental-health/conditions/bipolar-disorder/treatment/",
+      "adicionado": "2026-12-11"
+    },
     {
       "id": "2026-12-06-litio-liberacao-prolongada-sus",
       "tipo": "resumo",
