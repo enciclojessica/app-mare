@@ -1,4 +1,7 @@
 {
+  "crons": [
+    { "path": "/api/manter-ativo", "schedule": "0 12 * * *" }
+  ],
   "functions": {
     "api/conversar.js": {
       "maxDuration": 60
