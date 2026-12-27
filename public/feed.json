@@ -1,6 +1,36 @@
 {
-  "atualizado": "2026-12-06",
+  "atualizado": "2026-12-20",
   "itens": [
+    {
+      "id": "2026-12-20-psicoeducacao-adaptada-recaidas",
+      "tipo": "pesquisa",
+      "titulo": "Aulas sobre o transtorno, junto com o tratamento, reduziram recaídas",
+      "resumo": "Um ensaio clínico feito no Paquistão acompanhou 303 adultos com transtorno bipolar que estavam estáveis. Metade fez 12 encontros semanais individuais de psicoeducação, adaptados à língua e à cultura locais, além do tratamento de sempre; a outra metade seguiu só o tratamento de sempre. Em quase um ano, o grupo da psicoeducação teve cerca de metade do risco de uma nova crise, além de menos sintomas de depressão e melhor uso dos remédios. É um estudo grande e bem feito, mas os participantes sabiam em qual grupo estavam. Converse com seu psiquiatra antes de mudar qualquer coisa no tratamento.",
+      "fonte": "eClinicalMedicine (ensaio clínico randomizado)",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13720173/",
+      "data": "2026-10-24",
+      "adicionado": "2026-12-20"
+    },
+    {
+      "id": "2026-12-20-intervencoes-familiares-revisao",
+      "tipo": "pesquisa",
+      "titulo": "Quando a família participa do cuidado, todos ganham",
+      "resumo": "Uma revisão sistemática reuniu 39 estudos, com cerca de 3.900 pessoas entre pacientes e familiares, sobre programas que incluem a família no tratamento do transtorno bipolar. O ganho mais repetido foi para quem cuida: mais conhecimento sobre o transtorno e menos sobrecarga. As terapias focadas na família também mostraram resultados consistentes na prevenção de recaídas, mas os estudos são muito diferentes entre si e não puderam ser somados numa conta única. Converse com seu psiquiatra antes de mudar qualquer coisa no tratamento.",
+      "fonte": "Bipolar Disorders (revisão sistemática)",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13277394/",
+      "data": "2026-06-18",
+      "adicionado": "2026-12-20"
+    },
+    {
+      "id": "2026-12-20-isbd-atividade-fisica",
+      "tipo": "pesquisa",
+      "titulo": "Sociedade internacional recomenda movimento no dia a dia",
+      "resumo": "Um grupo de especialistas da Sociedade Internacional de Transtornos Bipolares (ISBD), coordenado pelo psiquiatra brasileiro Beny Lafer, revisou o que se sabe sobre atividade física e tempo sentado no transtorno bipolar. Muitas pessoas com o transtorno passam boa parte do dia sentadas, e os estudos indicam que exercício pode aliviar sintomas de depressão e ansiedade, sem aumento de crises de mania nos programas acompanhados. A recomendação é incluir movimento na rotina, no ritmo de cada pessoa e com orientação da equipe de saúde, sempre junto com o tratamento. A maioria dos estudos ainda é pequena.",
+      "fonte": "ISBD, publicado na revista Bipolar Disorders",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13431146/",
+      "data": "2026-08-03",
+      "adicionado": "2026-12-20"
+    },
     {
       "id": "2026-12-06-litio-liberacao-prolongada-sus",
       "tipo": "resumo",
