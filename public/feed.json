@@ -1,6 +1,35 @@
 {
-  "atualizado": "2026-12-06",
+  "atualizado": "2026-12-27",
   "itens": [
+    {
+      "id": "2026-12-27-abrata-grupo-apoio-online",
+      "tipo": "resumo",
+      "titulo": "Grupos de apoio online da ABRATA, para pacientes e familiares",
+      "resumo": "A ABRATA, associação brasileira que reúne pessoas com depressão ou transtorno bipolar e suas famílias, mantém grupos de apoio online e gratuitos. Os encontros são por Zoom, à noite, para maiores de 21 anos, e quem conduz são voluntários que também vivem o transtorno ou têm alguém na família com ele. A inscrição abre às segundas-feiras, a partir das 16h, no site, e as vagas são limitadas. O grupo é um espaço de troca e acolhimento e não substitui o acompanhamento com a equipe de saúde.",
+      "fonte": "ABRATA",
+      "url": "https://www.abrata.org.br/grupo-de-apoio-online/",
+      "adicionado": "2026-12-27"
+    },
+    {
+      "id": "2026-12-27-consenso-relogio-biologico",
+      "tipo": "pesquisa",
+      "titulo": "Horário fixo para levantar: o que especialistas dizem sobre rotina",
+      "resumo": "Trinta especialistas de 15 países votaram, em três rodadas, no que é mais importante saber sobre o relógio biológico no transtorno bipolar. Entre os pontos com mais de 90% de acordo estão levantar no mesmo horário todos os dias, largar as telas uma ou duas horas antes de dormir e manter uma rotina regular, que pode ajudar a espaçar as crises de mania ou hipomania. É um consenso de opiniões de especialistas, não um teste com pacientes, e o texto está em inglês. Converse com seu psiquiatra antes de mudar qualquer coisa no tratamento.",
+      "fonte": "Bipolar Disorders (consenso de especialistas)",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13352581/",
+      "data": "2026-07-10",
+      "adicionado": "2026-12-27"
+    },
+    {
+      "id": "2026-12-27-terapia-insonia-revisao",
+      "tipo": "pesquisa",
+      "titulo": "Terapia para insônia adaptada ao transtorno bipolar melhorou o sono",
+      "resumo": "Uma revisão reuniu 11 estudos sobre formas de cuidar do sono no transtorno bipolar, com e sem remédios. A terapia cognitivo-comportamental para insônia, adaptada para quem tem o transtorno, ajudou as pessoas a pegar no sono mais rápido e a dormir melhor, e foi bem tolerada. Os estudos são poucos e pequenos, com 19 a 124 pessoas cada, quase sempre em fase estável, então ainda faltam pesquisas maiores. Converse com seu psiquiatra antes de mudar qualquer coisa no tratamento.",
+      "fonte": "Bipolar Disorders (revisão de estudos)",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13538971/",
+      "data": "2026-09-02",
+      "adicionado": "2026-12-27"
+    },
     {
       "id": "2026-12-06-litio-liberacao-prolongada-sus",
       "tipo": "resumo",
